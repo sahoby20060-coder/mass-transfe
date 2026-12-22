@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>محاكاة انتقال الكتلة · Mass Transfer Simulation</title>
 <meta name="claude:search" content="Bilingual Arabic and English mass transfer simulator with three interactive experiments: conveyor belt velocity analogy, diffusion of gases with convection, and evaporation through stagnant air. Sliders update animations and equations.">
 <style>
@@ -59,10 +59,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 math mfrac>*{padding-block:3px}
 .note{margin-top:12px}.q button{margin-top:8px;padding:10px}
 .by{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff55;font-size:.95rem}.by span{display:inline!important;color:#fff;opacity:.85}.by bdi{font-weight:700}body.only-ar .by span.en,body.only-en .by span.ar{display:none!important}
-</style></head><body class="only-ar"><main>
+</style></head><body class="only-en"><main>
 <header><h1><span class="ar">محاكاة انتقال الكتلة: الانتشار مع الحمل</span><span class="en">Mass Transfer Simulation: Diffusion plus Convection</span></h1>
 <nav aria-label="Language">
-<button data-l="only-ar" aria-pressed="true">Arabic</button><button data-l="only-en" aria-pressed="false">English</button>
+<button data-l="only-en" aria-pressed="true">English</button><button data-l="only-ar" aria-pressed="false">Arabic</button>
 <button id="pause" aria-pressed="false">⏸</button></nav>
 <div class="by"><div><span class="ar">تم العمل من قبل:</span><span class="en">Prepared by:</span> <bdi>Sahib Abbas Alherz</bdi></div><div><span class="ar">الرقم الجامعي:</span><span class="en">ID:</span> <bdi>222425362</bdi></div><div><span class="ar">المحاضر:</span><span class="en">Instructor:</span> <bdi>Dr. Mohammed Yousef Mohammed Younis</bdi></div></div></header>
 <div class="tabs" id="tabs"></div>
@@ -189,7 +189,7 @@ const probe=e=>{const r=$('c4').getBoundingClientRect();zf=Math.max(0,Math.min(1
 $('c4').onpointerdown=probe;$('c4').onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')probe(e)};
 document.querySelectorAll('section').forEach((s,i)=>{s.id='sec'+(i+1);const h=s.querySelector('h2');const a=document.createElement('a');a.href='#sec'+(i+1);a.innerHTML=h.innerHTML.replace(/[١-٦]\. |[1-6]\. /g,'');$('tabs').append(a)});
 addEventListener('input',update);
-document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.l;document.documentElement.dir=b.dataset.l==='only-en'?'ltr':'rtl';document.querySelectorAll('[data-l]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.l;document.documentElement.dir=b.dataset.l==='only-en'?'ltr':'rtl';document.documentElement.lang=b.dataset.l==='only-en'?'en':'ar';document.querySelectorAll('[data-l]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 const pb=$('pause'),showP=()=>{pb.textContent=paused?'▶':'⏸';pb.setAttribute('aria-label',paused?'Play تشغيل':'Pause إيقاف')};pb.onclick=()=>{paused=!paused;showP()};showP();
 $('reset').onclick=()=>{for(const r of S.s3)$(r[0]).value=r[7];update()};
 update();requestAnimationFrame(frame);
