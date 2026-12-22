@@ -76,6 +76,9 @@ math mfrac>*{padding-block:3px}
 .big{font-size:1.15rem;font-weight:800;margin-top:6px}
 .score{font-weight:800;font-size:1.1rem}.score span{display:inline;color:var(--hi)}
 .q button.ok::after{content:" ✓"}.q button.no::after{content:" ✗"}
+.warn{background:#f59e0b22;border:1px solid #f59e0b66;border-radius:12px;padding:6px 10px;font-size:.9rem}.warn.ar,.warn.en{color:var(--ink)}table.lab{width:100%;border-collapse:collapse;margin-top:12px;direction:ltr}table.lab th{font-size:.85rem;text-align:center;padding:4px}table.lab td{padding:3px}table.lab input{font:inherit;width:100%;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:center}table.lab td:last-child{width:44px}.eq .note span{display:inline}body.only-ar .eq .note span.en,body.only-en .eq .note span.ar{display:none}
+body.only-ar #fit>div,body.only-ar #r7 .note,body.only-ar #r8 .note{direction:rtl}
+p bdi[dir=ltr],.note bdi[dir=ltr]{white-space:nowrap}
 </style></head><body class="only-en"><main>
 <header><h1><span class="ar">محاكاة انتقال الكتلة: الانتشار مع الحمل</span><span class="en">Mass Transfer Simulation: Diffusion plus Convection</span></h1>
 <nav aria-label="Language">
@@ -88,7 +91,9 @@ math mfrac>*{padding-block:3px}
 <button role="tab" data-tab="tab2" aria-selected="false"><span class="ar">٢ · السرعة والتدفق</span><span class="en">2 · Velocity and flux</span></button>
 <button role="tab" data-tab="tab3" aria-selected="false"><span class="ar">٣ · حل المسائل</span><span class="en">3 · Solve</span></button>
 <button role="tab" data-tab="tab4" aria-selected="false"><span class="ar">٤ · المقارنة</span><span class="en">4 · Compare</span></button>
-<button role="tab" data-tab="tab5" aria-selected="false"><span class="ar">٥ · القوانين والاختبار</span><span class="en">5 · Equations and quiz</span></button>
+<button role="tab" data-tab="tab6" aria-selected="false"><span class="ar">٥ · التطبيقات</span><span class="en">5 · Applications</span></button>
+<button role="tab" data-tab="tab7" aria-selected="false"><span class="ar">٦ · مختبر البيانات</span><span class="en">6 · Data lab</span></button>
+<button role="tab" data-tab="tab5" aria-selected="false"><span class="ar">٧ · القوانين والاختبار</span><span class="en">7 · Equations and quiz</span></button>
 </div>
 
 <div class="panel" id="tab1">
@@ -149,6 +154,29 @@ math mfrac>*{padding-block:3px}
 <canvas id="c5" height="210" style="margin-top:10px" aria-label="Comparison animation"></canvas><div class="eq" id="r5"></div></section>
 </div>
 
+<div class="panel" id="tab6" hidden>
+<section><h2><span class="ar">تبخر البنزين من أنبوب ضيق</span><span class="en">Benzene evaporating from a narrow tube</span></h2>
+<p class="ar">كمية كبيرة من الهواء تمر فوق الأنبوب، لذلك <bdi dir="ltr">p<sub>A2</sub> = 0</bdi>. الهواء لا يذوب في البنزين السائل، لذلك <bdi dir="ltr">N<sub>B</sub> = 0</bdi>.</p>
+<p class="en">A large amount of air passes over the top, so p<sub>A2</sub> = 0. Air does not dissolve in liquid benzene, so N<sub>B</sub> = 0.</p>
+<canvas id="c7" height="270" aria-label="Benzene evaporation animation"></canvas><div id="s5"></div><div class="eq" id="r7"></div></section>
+<section><h2><span class="ar">امتصاص الأمونيا من الهواء بالماء</span><span class="en">Water absorbing ammonia from air</span></h2>
+<p class="ar">NH<sub>3</sub> (A) يذوب في الماء، وسطح الماء لا يسمح بمرور الهواء (B)، لذلك <bdi dir="ltr">N<sub>B</sub> = 0</bdi>.</p>
+<p class="en">NH<sub>3</sub> (A) dissolves in water. The water surface is impermeable to air (B), so N<sub>B</sub> = 0.</p>
+<canvas id="c8" height="270" aria-label="Ammonia absorption animation"></canvas><div id="s6"></div><div class="eq" id="r8"></div></section>
+</div>
+
+<div class="panel" id="tab7" hidden>
+<section><h2><span class="ar">استخراج D<sub>AB</sub> من القراءات</span><span class="en">Find D<sub>AB</sub> from readings</span></h2>
+<p class="ar">في معادلة B الراكد، رسم N<sub>A</sub> مقابل <bdi dir="ltr">1/(z<sub>2</sub>−z<sub>1</sub>)</bdi> خط مستقيم، ومن ميله نحسب <bdi dir="ltr">D<sub>AB</sub></bdi>. <bdi dir="ltr">(T = 293 K)</bdi></p>
+<p class="en">In the stagnant-B equation, N<sub>A</sub> against 1/(z<sub>2</sub>−z<sub>1</sub>) is a straight line. Its slope gives D<sub>AB</sub>. (T = 293 K)</p>
+<p class="warn ar">القيم الجاهزة بيانات تدريبية وليست قياسات حقيقية. يمكنك تعديلها.</p><p class="warn en">The preset readings are practice data, not real measurements. You can edit them.</p>
+<div class="form" id="lform"></div>
+<table class="lab"><thead><tr><th><bdi>z<sub>2</sub>−z<sub>1</sub> (m)</bdi></th><th><bdi>N<sub>A</sub> (×10⁻⁷ kg mol/s·m²)</bdi></th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="chips"><button id="addrow"><span class="ar">أضف قراءة</span><span class="en">Add a reading</span></button><button id="lreset"><span class="ar">البيانات التدريبية</span><span class="en">Practice data</span></button></div>
+<canvas id="g3" height="240" style="margin-top:12px" aria-label="Flux against inverse path length with fitted line"></canvas>
+<div class="eq" id="fit"></div></section>
+</div>
+
 <div class="panel" id="tab5" hidden>
 <section><h2><span class="ar">ملخص القوانين</span><span class="en">Equation summary</span></h2><div id="sheet"></div></section>
 <section><h2><span class="ar">اختبر نفسك</span><span class="en">Test yourself</span></h2><div class="score" id="score"></div><div id="quiz"></div>
@@ -166,7 +194,9 @@ const o=(a,e)=>`<span class="ar">${a}</span><span class="en">${e}</span>`;
 const S={s1:[['vb','سرعة السير','Belt velocity','v<sub>belt</sub>',0,3,.1,1,'m/s',1],['vman','سرعة الرجل','Man velocity','v<sub>man</sub>',0,3,.1,1,'m/s',1]],
 s2:[['vad','سرعة الانتشار','Diffusion velocity','v<sub>Ad</sub>',0,2,.1,.8,'',1],['vm','سرعة المائع','Bulk velocity','v<sub>m</sub>',-2,2,.1,.6,'',1],['ca','تركيز A','Concentration of A','c<sub>A</sub>',.1,1,.1,.5,'',1]],
 s3:[['z','طول مسار الانتشار','Diffusion path','z<sub>2</sub>−z<sub>1</sub>',.05,.5,.0001,.1524,'m',4],['d','معامل الانتشار','Diffusivity','D<sub>AB</sub>',.05,1,.01,.25,'×10⁻⁴ m²/s',2],['p','الضغط الكلي','Total pressure','P',50000,200000,25,101325,'Pa',0],['p1','الضغط الجزئي عند 1','Partial pressure at 1','p<sub>A1</sub>',0,40000,1,2341,'Pa',0],['p2','الضغط الجزئي عند 2','Partial pressure at 2','p<sub>A2</sub>',0,40000,1,0,'Pa',0]],
-s4:[['zf','الموضع على المسار','Position along the path','(z−z<sub>1</sub>)/(z<sub>2</sub>−z<sub>1</sub>)',0,1,.01,.5,'',2]]};
+s4:[['zf','الموضع على المسار','Position along the path','(z−z<sub>1</sub>)/(z<sub>2</sub>−z<sub>1</sub>)',0,1,.01,.5,'',2]],
+s5:[['yb','ضغط البنزين عند السطح','Benzene at the liquid surface','p<sub>A1</sub>/P',0,.6,.01,.2,'',2]],
+s6:[['yn1','الأمونيا في الهواء (النقطة 1)','Ammonia in the air (point 1)','p<sub>A1</sub>/P',0,.6,.01,.3,'',2],['yn2','الأمونيا عند سطح الماء (النقطة 2)','Ammonia at the water surface (point 2)','p<sub>A2</sub>/P',0,.6,.01,.02,'',2]]};
 for(const[box,list]of Object.entries(S))$(box).innerHTML=list.map(([id,ar,en,sym,a,b,st,v])=>`<div class="ctl"><div class="top"><label for="${id}"><span class="ar">${ar}</span> <span class="en">${en}</span> <bdi>${sym}</bdi></label><output id="o_${id}"></output></div><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${en}"></div>`).join('');
 const all=Object.values(S).flat();
 // ---------- MathML ----------
@@ -267,7 +297,7 @@ for(let i=0;i<7;i++){const f=(t*.13+i/7)%1,fx=mode?28+f*(w-28):f*w;ball(g,fx,50+
 const bx=mode?40+(i+.5)*(w-60)/7+Math.sin(t*3+i*2)*6:(1-f)*w,by=108+(i%3)*14;ball(g,bx,by,12,C.b);text(g,'B',bx,by+4,'#fff','center',12)}
 text(g,'N_{A}',mid-70,176,C.a,'right');arrow(g,mid-60,172,120,C.a);text(g,mode?'N_{B} = 0':'N_{B}',mid-70,200,C.b,'right');arrow(g,mode?mid:mid+60,196,mode?0:-120,C.b)}
 function frame(ms){const k=paused?0:Math.min(.05,(ms-last)/1000||0);last=ms;t+=k;
-if(tab==='tab1'){drawTube(k);drawSplit();drawGraphs()}else if(tab==='tab2'){drawBelt(k);drawParticles(k)}else if(tab==='tab4')drawCompare();
+if(tab==='tab1'){drawTube(k);drawSplit();drawGraphs()}else if(tab==='tab2'){drawBelt(k);drawParticles(k)}else if(tab==='tab4')drawCompare();else if(tab==='tab6'){drawCase('c7',k,V.yb,0,false);drawCase('c8',k,V.yn1,V.yn2,true)}else if(tab==='tab7')drawFit();
 requestAnimationFrame(frame)}
 // ---------- text outputs ----------
 function update(){for(const[id,,,,,,,,u,dp]of all){V[id]=+$(id).value;$('o_'+id).textContent=V[id].toFixed(dp)+(u?' '+u:'')}
@@ -280,7 +310,7 @@ $('neg_ar').hidden=$('neg_en').hidden=!(N<0);
 $('stats').innerHTML=[[o('التدفق N<sub>A</sub>','Flux N<sub>A</sub>'),sci(N),'kg mol/(s·m²)'],[o('p<sub>A</sub> عند z','p<sub>A</sub> at z'),pa.toFixed(0),'Pa'],[o('p<sub>B</sub> = P − p<sub>A</sub>','p<sub>B</sub> = P − p<sub>A</sub>'),(p-pa).toFixed(0),'Pa'],[o('نسبة الحمل من N<sub>A</sub>','Convective share of N<sub>A</sub>'),(fr*100).toFixed(1),'%']].map(([a,v,u])=>`<div class="stat"><small>${a}</small><b><bdi>${v}</bdi></b><small><bdi>${u}</bdi></small></div>`).join('');
 $('r6').innerHTML=M(sub('N','A')+eq+Js('A')+pl+frac(sub('p','A'),I('P'))+sub('N','A'))+M(sciM(N)+eq+sciM(N*(1-fr))+(N<0?pl+O('(')+sciM(N*fr)+O(')'):pl+sciM(N*fr)));
 $('r5').innerHTML=mode?M(sub('N','B')+eq+N_(0))+M(sub('N','A')+eq+Js('A')+pl+frac(sub('c','A'),I('c'))+sub('N','A')):M(sub('N','A')+eq+mi_+sub('N','B'))+M(Js('A')+eq+mi_+Js('B'));
-steps()}
+steps();appText()}
 function steps(){const{d,p,z,p1,p2}=V,N=flux(),co=d*1e-4*p/(R*T*z);
 const list=[['المعطيات','Given',`D<sub>AB</sub> = ${d.toFixed(2)}×10⁻⁴ m²/s, P = ${p} Pa, z<sub>2</sub>−z<sub>1</sub> = ${z.toFixed(4)} m, p<sub>A1</sub> = ${p1} Pa, p<sub>A2</sub> = ${p2} Pa`],
 ['احسب المعامل','Compute the coefficient',`D<sub>AB</sub>·P / [R·T·(z<sub>2</sub>−z<sub>1</sub>)] = ${sci(co)}`],
@@ -322,6 +352,51 @@ const score=()=>{$('score').innerHTML=o(`الدرجة: <bdi>${right} / ${Q.lengt
 function quiz(){right=done=0;$('quiz').innerHTML=Q.map(([a,e,op,c],n)=>`<div class="q"><b>${n+1}. ${o(a,e)}</b>${op.map((x,i)=>`<button data-ok="${+(i===c)}">${x}</button>`).join('')}</div>`).join('');score()}
 $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b||b.parentNode.dataset.done)return;b.parentNode.dataset.done=1;done++;
 if(+b.dataset.ok){right++;b.className='ok'}else{b.className='no';b.parentNode.querySelector('[data-ok="1"]').className='ok'}score()};
+// ---------- applications ----------
+const Am=[],Bg=[];for(let i=0;i<26;i++)Am.push({s:rnd(),x:(i*11%26+.5)/26});for(let i=0;i<24;i++)Bg.push({s:(i+.5)/24,x:(i*7%24+.5)/24,ph:i*1.9});
+const flat=(y1,y2)=>Math.log((1-y2)/(1-y1));
+function drawCase(id,k,y1,y2,nh3){const q=ctx(id);if(!q)return;const[g,w]=q,n=flat(y1,y2);
+const tw=nh3?Math.min(360,w-70):Math.min(150,w*.45),x0=(w-tw)/2,top=44,bot=nh3?206:214;
+if(!nh3){text(g,L('هواء (B)','Air (B)'),w/2,16,C.b,'center');arrow(g,w/2+tw/2+16,28,-(tw+32),C.b)}else text(g,L('غاز: NH_{3} + هواء','Gas: NH_{3} + air'),w/2,22,C.ink,'center');
+const gr=g.createLinearGradient(0,bot,0,bot+34);gr.addColorStop(0,nh3?'#5ed4f5':'#ffd58a');gr.addColorStop(1,nh3?'#1d5fbf':'#c98a2b');g.fillStyle=gr;g.fillRect(x0,bot,tw,34);
+for(const b of Bg)ball(g,x0+9+b.x*(tw-18)+Math.sin(t*2+b.ph)*2,top+8+b.s*(bot-top-16)+Math.cos(t*1.6+b.ph)*2,4,C.b,.75);
+const sp=Math.sign(n)*Math.min(.55,.5*Math.abs(n)),hi=Math.max(y1,y2)||1,count=Math.round(8+18*Math.min(1,hi/.4));
+for(let i=0;i<count;i++){const a=Am[i];a.s=((a.s+sp*k*(nh3?1:-1))%1+1)%1;/* s: 0 at top, 1 at the liquid */
+const y=nh3?y1+(y2-y1)*a.s:y1*a.s;/* local mole fraction */if(y1||y2)ball(g,x0+9+a.x*(tw-18),top+8+a.s*(bot-top-14),5,C.a,Math.max(.15,y/hi))}
+line(g,x0,top,x0,bot+34,C.ink,3);line(g,x0+tw,top,x0+tw,bot+34,C.ink,3);line(g,x0,bot+34,x0+tw,bot+34,C.ink,3);
+text(g,nh3?'1':'2',x0-12,top+14,C.ink,'center');text(g,nh3?'2':'1',x0-12,bot+4,C.ink,'center');
+if(n){const s=Math.sign(n)*(nh3?1:-1);g.save();g.translate(x0+tw+16,(top+bot)/2);g.rotate(s*Math.PI/2);arrow(g,-26,0,52,C.a);g.restore();text(g,'N_{A}',x0+tw+16,(top+bot)/2+46,C.a,'center')}
+text(g,nh3?L('ماء سائل','Liquid water'):L('بنزين سائل (A)','Liquid benzene (A)'),w/2,bot+50,C.ink,'center')}
+function appText(){const lnM=(a,b)=>[I('ln')+frac(I('P')+mi_+sub('p','A2'),I('P')+mi_+sub('p','A1')),eq+I('ln')+frac(N_(a),N_(b))];
+const lhs=frac(sub('N','A')+I('R')+I('T')+O('(')+sub('z','2')+mi_+sub('z','1')+O(')'),sub('D','AB')+I('P'));
+for(const[id,y1,y2]of[['r7',V.yb,0],['r8',V.yn1,V.yn2]]){const n=flat(y1,y2),r=lnM((1-y2).toFixed(2),(1-y1).toFixed(2));
+$(id).innerHTML=M(lhs+eq+r[0])+M(r[1]+eq+num(n,4))+`<div class="note">${n>0?(id==='r7'?o('التدفق من السائل إلى الهواء','Flux goes from the liquid into the air'):o('الأمونيا تنتقل من الهواء إلى الماء (امتصاص)','Ammonia moves from the air into the water (absorption)')):n<0?o('الأمونيا تخرج من الماء إلى الهواء (عكس الامتصاص)','Ammonia leaves the water (the reverse of absorption)'):o('لا يوجد تدفق','No flux')}</div>`}}
+// ---------- data lab ----------
+const DATA=[[.05,4.93],[.1,2.40],[.1524,1.595],[.25,.986],[.4,.600]];
+$('lform').innerHTML=[['lp','P (Pa)',101325],['lp1','p<sub>A1</sub> (Pa)',2341],['lp2','p<sub>A2</sub> (Pa)',0]].map(([id,l,v])=>`<label><bdi>${l}</bdi><input type="number" step="any" id="${id}" value="${v}"></label>`).join('');
+const rowH=([z,n])=>`<tr><td><input type="number" step="any" value="${z}" aria-label="path length"></td><td><input type="number" step="any" value="${n}" aria-label="flux"></td><td><button class="del" aria-label="Delete">×</button></td></tr>`;
+let pts=[],slope=0;
+function fit(){const P0=+$('lp').value,a=+$('lp1').value,b=+$('lp2').value;
+pts=[...$('rows').children].map(r=>[...r.querySelectorAll('input')].map(i=>i.value===''?NaN:+i.value)).filter(([z,n])=>z>0&&isFinite(n)).map(([z,n])=>[1/z,n]);
+slope=0;const bad=(x,y)=>{$('fit').innerHTML=o(x,y)};
+if(!(P0>0&&a>=0&&b>=0&&a<P0&&b<P0&&a!==b))return bad('أدخل ضغوطًا صحيحة: p<sub>A1</sub> ≠ p<sub>A2</sub> وكلاهما أقل من P.','Enter valid pressures: p<sub>A1</sub> ≠ p<sub>A2</sub>, both below P.');
+if(pts.length<2)return bad('أدخل قراءتين على الأقل.','Enter at least two readings.');
+const sxy=pts.reduce((s,[x,y])=>s+x*y,0),sxx=pts.reduce((s,[x])=>s+x*x,0),m=sxy/sxx,l=Math.log((P0-b)/(P0-a)),D=m*1e-7*R*T/(P0*l);
+if(!(D>0&&isFinite(D)))return bad('إشارة N<sub>A</sub> لا توافق اتجاه الضغوط.','The sign of N<sub>A</sub> does not match the pressures.');
+slope=m;const mean=pts.reduce((s,p)=>s+p[1],0)/pts.length,st=pts.reduce((s,[,y])=>s+(y-mean)**2,0),sr=pts.reduce((s,[x,y])=>s+(y-m*x)**2,0),r2=st?1-sr/st:1;
+$('fit').innerHTML=`<div>${o('الميل','Slope')} <bdi dir="ltr">m = ${m.toFixed(4)} × 10<sup>−7</sup> kg mol/(s·m)</bdi></div><div><bdi dir="ltr">D<sub>AB</sub> = m · RT / {P · ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)]}</bdi></div><div class="big"><bdi>D<sub>AB</sub> = ${(D/1e-4).toFixed(4)} × 10<sup>−4</sup> m²/s</bdi></div><div><bdi>R² = ${r2.toFixed(4)}</bdi></div><div class="note">${o('الفرق عن قيمة المحاضرة للماء في الهواء <bdi dir="ltr">(0.25 × 10⁻⁴)</bdi>:','Difference from the lecture value for water in air <bdi dir="ltr">(0.25 × 10⁻⁴)</bdi>:')} <bdi>${((D/.25e-4-1)*100).toFixed(1)}%</bdi></div>`}
+function drawFit(){const q=ctx('g3');if(!q)return;const[g,w,h]=q,X=46,Y=34,W=w-X-16,H=h-Y-42;
+text(g,L('التدفق مقابل مقلوب طول المسار','Flux vs 1/path length'),w/2,18,C.ink,'center',12);if(!pts.length)return;
+const mx=Math.max(...pts.map(p=>p[0]))*1.08,hi=Math.max(0,...pts.map(p=>p[1]),slope*mx),lo=Math.min(0,...pts.map(p=>p[1]),slope*mx),sp=hi-lo||1,px=x=>X+x/mx*W,py=v=>Y+H-(v-lo)/sp*H;
+line(g,X,Y,X,Y+H,C.mut);line(g,X,py(0),X+W,py(0),C.mut);if(slope)line(g,px(0),py(0),px(mx),py(slope*mx),C.b,3);
+for(const[x,y]of pts){g.fillStyle=C.a;g.beginPath();g.arc(px(x),py(y),6,0,7);g.fill()}
+text(g,hi.toFixed(1),X-6,Y+5,C.mut,'right',11);text(g,lo.toFixed(1),X-6,Y+H+4,C.mut,'right',11);text(g,'0',X,Y+H+18,C.mut,'left',11);text(g,mx.toFixed(1),X+W,Y+H+18,C.mut,'right',11);
+text(g,'1/(z_{2}−z_{1})  (m⁻¹)',X+W/2,Y+H+34,C.mut,'center',12)}
+const loadData=()=>{$('rows').innerHTML=DATA.map(rowH).join('');$('lp').value=101325;$('lp1').value=2341;$('lp2').value=0;fit()};
+$('rows').onclick=e=>{const b=e.target.closest('.del');if(b){b.closest('tr').remove();fit()}};
+$('tab7').addEventListener('input',e=>{e.stopPropagation();fit()});
+$('addrow').onclick=()=>{$('rows').insertAdjacentHTML('beforeend',rowH(['','']));fit()};
+$('lreset').onclick=loadData;
 // ---------- events ----------
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(x=>x.hidden=x.id!==tab);
 b.scrollIntoView({block:'nearest',inline:'center'});const top=document.querySelector('.tabs').offsetTop;if(scrollY>top)scrollTo(0,top);update()});
@@ -338,5 +413,5 @@ $('c3').onclick=e=>{const r=$('c3').getBoundingClientRect();$('zf').value=Math.m
 document.addEventListener('input',e=>{if(e.target.type==='range')update()});
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const en=b.dataset.l==='only-en';document.body.className=b.dataset.l;document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar';document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
 const pb=$('pause'),showP=()=>{pb.textContent=paused?'▶':'⏸';pb.setAttribute('aria-label',paused?'Play تشغيل':'Pause إيقاف')};pb.onclick=()=>{paused=!paused;showP()};showP();
-quiz();solve();update();requestAnimationFrame(frame);
+quiz();solve();loadData();update();requestAnimationFrame(frame);
 </script></body></html>
