@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>محاكاة انتقال الكتلة · Mass Transfer Simulation</title>
+<title>Mass Transfer Simulation · محاكاة انتقال الكتلة</title>
 <meta name="claude:search" content="Bilingual Arabic and English mass transfer simulator with three interactive experiments: conveyor belt velocity analogy, diffusion of gases with convection, and evaporation through stagnant air. Sliders update animations and equations.">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2340;--mut:#59607c;--line:#dce0ee;--a:#cf3f68;--b:#0b7d7f;--hi:#1e2a5e;--soft:#eef1f9}
@@ -57,7 +57,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .eq{border:1px solid var(--line);border-radius:18px;padding:18px 10px;margin-top:16px;line-height:2.4}
 .eq math{margin:0;padding:6px 0}.eq math+math{margin-top:18px;padding-top:20px;border-top:1px dashed var(--line)}
 math mfrac>*{padding-block:3px}
-.note{margin-top:12px}.q button{margin-top:8px;padding:10px}
+.m{white-space:nowrap}.note{margin-top:12px}.q button{margin-top:8px;padding:10px}
 .by{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff55;font-size:.95rem}.by span{display:inline!important;color:#fff;opacity:.85}.by bdi{font-weight:700}body.only-ar .by span.en,body.only-en .by span.ar{display:none!important}
 </style></head><body class="only-en"><main>
 <header><h1><span class="ar">محاكاة انتقال الكتلة: الانتشار مع الحمل</span><span class="en">Mass Transfer Simulation: Diffusion plus Convection</span></h1>
@@ -80,7 +80,7 @@ math mfrac>*{padding-block:3px}
 <p class="hint ar">اضغط على أي جزيء لتتبع مساره.</p><p class="hint en">Tap any molecule to follow its path.</p><div class="chips"><button data-set="vm:0"><span class="ar">بدون حمل</span><span class="en">No bulk flow</span></button><button data-set="vm:1"><span class="ar">حمل لليمين</span><span class="en">Flow to the right</span></button><button data-set="vm:-1.5"><span class="ar">حمل لليسار</span><span class="en">Flow to the left</span></button></div><div id="s2"></div><div class="eq" id="r2"></div></section>
 
 <section><h2><span class="ar">٣. تبخر الماء خلال هواء راكد (مثال ٣)</span><span class="en">3. Water evaporating through stagnant air (Example 3)</span></h2>
-<p class="ar">B (الهواء) راكد، أي N<sub>B</sub> = 0. درجة الحرارة T = 293 K و R = 8314 J/(kg mol·K).</p>
+<p class="ar">الهواء (B) راكد، أي <bdi dir="ltr" class="m">N<sub>B</sub> = 0</bdi>. درجة الحرارة <bdi dir="ltr" class="m">T = 293 K</bdi> وثابت الغازات <bdi dir="ltr" class="m">R = 8314 J/(kg mol·K)</bdi>.</p>
 <p class="en">Air (B) is stagnant, so N<sub>B</sub> = 0. T = 293 K and R = 8314 J/(kg mol·K).</p>
 <canvas id="c3" height="260" aria-label="Evaporation tube"></canvas>
 <canvas id="c4" height="220" aria-label="Partial pressure profile" style="margin-top:8px"></canvas>
@@ -126,53 +126,56 @@ steps()}
 function flux(){return V.d*1e-4*V.p/(8314*293*V.z)*Math.log((V.p-V.p2)/(V.p-V.p1))}
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 let follow=null,trail=[],mode=0,step=0,zf=.5;
-const P=[];for(let i=0;i<34;i++){const a=i<12;P.push({x:rnd(),y:rnd(),a,ph:i*1.7})}
+const P=[];for(let i=0;i<34;i++){const a=i<12,j=a?i:i-12;P.push({x:((j+.5)/(a?12:22)+(a?.04:0))%1,y:((j*(a?5:9))%(a?12:22)+.5)/(a?12:22),a,ph:i*1.7})}
 const E=[];for(let i=0;i<30;i++)E.push({s:rnd(),x:rnd()});
 let man=.1,belt=0,t=0,last=0;
 function ctx(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=+c.dataset.h||(c.dataset.h=c.getAttribute('height'),+c.dataset.h);
 if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);c.style.height=h+'px'}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
-function text(g,s,x,y,c,al='left',sz=13){g.fillStyle=c;g.font=`bold ${sz}px system-ui,Arial`;g.textAlign=al;g.fillText(s,x,y)}
+function text(g,s,x,y,c,al='left',sz=13){const f=z=>`bold ${z}px system-ui,Arial`,parts=String(s).split(/_\{([^}]*)\}/).map((t,i)=>({t,low:i%2})).filter(p=>p.t);
+g.fillStyle=c;g.textAlign='left';let tw=0;for(const p of parts){g.font=f(p.low?sz*.75:sz);p.w=g.measureText(p.t).width;tw+=p.w}
+let px=al==='center'?x-tw/2:al==='right'?x-tw:x;g.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';if(parts.length===1){g.font=f(sz);g.textAlign=al;g.fillText(parts[0].t,x,y);return}
+g.direction='ltr';for(const p of parts){g.font=f(p.low?sz*.75:sz);g.fillText(p.t,px,y+(p.low?sz*.25:0));px+=p.w}}
 function arrow(g,x,y,len,c){g.strokeStyle=g.fillStyle=c;g.lineWidth=3;if(Math.abs(len)<1){g.beginPath();g.arc(x,y,3,0,7);g.fill();return}const s=Math.sign(len),h=Math.min(9,Math.abs(len));g.beginPath();g.moveTo(x,y);g.lineTo(x+len-s*h,y);g.stroke();g.beginPath();g.moveTo(x+len,y);g.lineTo(x+len-s*h,y-5);g.lineTo(x+len-s*h,y+5);g.fill()}
 function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const k=paused?0:dt;t+=k;
 const ink=css('--ink'),A=css('--a'),B=css('--b'),ln=css('--line'),mut=css('--mut');
 let[g,w]=ctx('c1');const{vb,vman,vad,vm,ca}=V;
-belt=(belt+vb*40*k)%40;man+=(vb+vman)*45*k/w;if(man>.95)man=.05;
+belt=(belt+vb*40*k)%40;man+=(vb+vman)*40*k/w;if(man>.95)man=.05;
 g.fillStyle='#0a0f28';g.beginPath();g.roundRect(4,128,w-8,22,11);g.fill();g.strokeStyle='#5b6bc0';g.lineWidth=1.5;g.stroke();
-for(let x=18;x<w-10;x+=34){g.beginPath();g.arc(x,139,7,0,7);g.stroke();const q=belt/6;g.beginPath();g.moveTo(x,139);g.lineTo(x+7*Math.cos(q),139+7*Math.sin(q));g.stroke()}
+for(let x=18;x<w-10;x+=34){g.beginPath();g.arc(x,139,7,0,7);g.stroke();const q=belt*Math.PI/20;g.beginPath();g.moveTo(x,139);g.lineTo(x+7*Math.cos(q),139+7*Math.sin(q));g.stroke()}
 g.strokeStyle=B;g.lineWidth=3;for(let x=belt;x<w-12;x+=40){g.beginPath();g.moveTo(x,129);g.lineTo(x+10,129);g.stroke()}
 const mx=man*w,s=vman?Math.sin(t*(3+vman*3))*12:5;g.strokeStyle=ink;g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(mx,58,10,0,7);g.moveTo(mx,68);g.lineTo(mx,100);g.lineTo(mx-s,128);g.moveTo(mx,100);g.lineTo(mx+s,128);g.moveTo(mx-13,86+s/3);g.lineTo(mx,76);g.lineTo(mx+13,86-s/3);g.stroke();
 text(g,'1',w*.05,163,mut,'center');text(g,'2',w*.95,163,mut,'center');
-const u=(w/2-30)/3.2;text(g,'v belt',12,18,B);arrow(g,12,30,vb*u,B);text(g,'v man',w/2+6,18,A);arrow(g,w/2+6,30,vman*u,A);
+const u=(w/2-30)/3.2;text(g,'v_{belt}',12,18,B);arrow(g,12,30,vb*u,B);text(g,'v_{man}',w/2+6,18,A);arrow(g,w/2+6,30,vman*u,A);
 [g,w]=ctx('c2');let n=0;const na=Math.round(ca*12);
 g.strokeStyle=mut;g.lineWidth=2;g.beginPath();g.moveTo(0,12);g.lineTo(w,12);g.moveTo(0,188);g.lineTo(w,188);g.stroke();
 for(const q of P){q.x=(q.x+(vm+(q.a?vad:0))*55*k/w+1)%1;if(q.a&&++n>na)continue;const x=q.x*w,y=28+q.y*144+Math.sin(t*2+q.ph)*7;ball(g,x,y,12,q.a?A:B);text(g,q.a?'A':'B',x,y+4,'#fff','center',12);q.px=x;q.py=y;if(q===follow){g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.arc(x,y,15,0,7);g.stroke();if(k){trail.push([x,y]);if(trail.length>90)trail.shift()}}}
 g.strokeStyle=A;g.lineWidth=2;g.beginPath();trail.forEach(([x,y],i)=>{i&&Math.abs(x-trail[i-1][0])<w/2?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
 const o=w/2,s2=(w/2-12)/4.2;g.strokeStyle=ln;g.beginPath();g.moveTo(o,196);g.lineTo(o,276);g.stroke();
-[['v Ad',vad,A,212],['v m',vm,B,240],['v A',vad+vm,ink,268]].forEach(([l,v,c,y])=>{text(g,l,8,y+4,c);arrow(g,o,y,v*s2,c)});
+[['v_{Ad}',vad,A,212],['v_{m}',vm,B,240],['v_{A}',vad+vm,ink,268]].forEach(([l,v,c,y])=>{text(g,l,8,y+4,c);arrow(g,o,y,v*s2,c)});
 const N=flux(),{z,p,p1,p2}=V;
 [g,w]=ctx('c3');const top=38,H=60+(z-.05)/.45*130,bot=top+H,x0=w/2-45;
 g.fillStyle=B;g.globalAlpha=.3;g.fillRect(x0,bot,90,32);g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.moveTo(x0,top);g.lineTo(x0,bot+32);g.lineTo(x0+90,bot+32);g.lineTo(x0+90,top);g.stroke();
 const sp=Math.sign(N)*Math.min(.5,.12*Math.abs(N)/1.595e-7);for(const e of E){e.s=(e.s+sp*k+1)%1;ball(g,x0+12+e.x*66,bot-4-e.s*(H-8),5,A)}
 text(g,'2',x0-14,top+10,ink,'center');text(g,'1',x0-14,bot+4,ink,'center');text(g,L('هواء (B)','Air (B)'),w/2,16,B,'center');arrow(g,w/2+105,24,-210,B);
-text(g,L('ماء (A)','Water (A)'),x0+102,bot+22,ink);text(g,'pA2',x0+102,top+14,ink);text(g,'pA1',x0+102,bot,ink);
-if(N){const s=Math.sign(N);g.save();g.translate(x0-36,(top+bot)/2);g.rotate(-s*Math.PI/2);arrow(g,-22,0,44,A);g.restore();text(g,'NA',x0-48,(top+bot)/2+4,A,'right')}
+text(g,L('ماء (A)','Water (A)'),x0+102,bot+22,ink);text(g,'p_{A2}',x0+102,top+14,ink);text(g,'p_{A1}',x0+102,bot,ink);
+if(N){const s=Math.sign(N);g.save();g.translate(x0-36,(top+bot)/2);g.rotate(-s*Math.PI/2);arrow(g,-22,0,44,A);g.restore();text(g,'N_{A}',x0-48,(top+bot)/2+4,A,'right')}
 [g,w]=ctx('c4');const X=54,Y=36,W=w-X-16,h=140,mxp=Math.max(p1,p2,1);
-text(g,L('الضغط الجزئي pA','pA (Pa)'),X,18,ink);g.strokeStyle=mut;g.lineWidth=1.5;g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y+h);g.lineTo(X+W,Y+h);g.stroke();
+text(g,L('الضغط الجزئي (Pa)','p_{A} (Pa)'),X,18,ink);g.strokeStyle=mut;g.lineWidth=1.5;g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y+h);g.lineTo(X+W,Y+h);g.stroke();
 g.strokeStyle=A;g.lineWidth=3;g.beginPath();for(let i=0;i<=80;i++){const f=i/80,pa=p-(p-p1)*Math.pow((p-p2)/(p-p1),f);const x=X+f*W,y=Y+h-pa/mxp*h;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
 text(g,mxp===1&&!p1&&!p2?'0':String(mxp),X-6,Y+5,mut,'right',11);text(g,'0',X-6,Y+h+4,mut,'right',11);text(g,'z₁',X,Y+h+20,ink,'center');text(g,'z₂',X+W,Y+h+20,ink,'center');text(g,L('المسافة','Distance'),X+W/2,Y+h+36,mut,'center',12);
-{const pa=p-(p-p1)*Math.pow((p-p2)/(p-p1),zf),x=X+zf*W,y=Y+h-pa/mxp*h;g.strokeStyle=mut;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,Y);g.lineTo(x,Y+h);g.stroke();g.setLineDash([]);g.fillStyle=A;g.beginPath();g.arc(x,y,7,0,7);g.fill();text(g,'z = '+(zf*z).toFixed(3)+' m,  pA = '+pa.toFixed(0)+' Pa',X+W,Y-2,ink,'right',12)}
+{const pa=p-(p-p1)*Math.pow((p-p2)/(p-p1),zf),x=X+zf*W,y=Y+h-pa/mxp*h;g.strokeStyle=mut;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,Y);g.lineTo(x,Y+h);g.stroke();g.setLineDash([]);g.fillStyle=A;g.beginPath();g.arc(x,y,7,0,7);g.fill();text(g,'z−z_{1} = '+(zf*z).toFixed(3)+' m,  p_{A} = '+pa.toFixed(0)+' Pa',X+W,Y-2,ink,'right',12)}
 [g,w]=ctx('c5');{const mid=w/2;g.strokeStyle=mut;g.lineWidth=2;g.beginPath();g.moveTo(0,20);g.lineTo(w,20);g.moveTo(0,150);g.lineTo(w,150);g.stroke();
 if(mode){g.fillStyle=B;g.globalAlpha=.25;g.fillRect(0,20,28,130);g.globalAlpha=1}
 for(let i=0;i<7;i++){const f=(t*.13+i/7)%1,fx=mode?28+f*(w-28):f*w;ball(g,fx,50+(i%3)*14,12,A);text(g,'A',fx,54+(i%3)*14,'#fff','center',12);
 const bx=mode?40+(i+.5)*(w-60)/7+Math.sin(t*3+i*2)*6:(1-f)*w,by=108+(i%3)*14;ball(g,bx,by,12,B);text(g,'B',bx,by+4,'#fff','center',12)}
-text(g,'NA',mid-70,176,A,'right');arrow(g,mid-60,172,120,A);text(g,mode?'NB = 0':'NB',mid-70,200,B,'right');arrow(g,mode?mid:mid+60,196,mode?0:-120,B)}
+text(g,'N_{A}',mid-70,176,A,'right');arrow(g,mid-60,172,120,A);text(g,mode?'N_{B} = 0':'N_{B}',mid-70,200,B,'right');arrow(g,mode?mid:mid+60,196,mode?0:-120,B)}
 requestAnimationFrame(frame)}
 function steps(){const{d,p,z,p1,p2}=V,N=flux(),ratio=(p-p2)/(p-p1),co=d*1e-4*p/(8314*293*z);
 const sci=x=>x?x.toExponential(3).replace(/e\+?(-?\d+)/,' × 10<sup>$1</sup>'):'0';
-const list=[['المعطيات','Given',`D = ${d.toFixed(2)}×10⁻⁴ m²/s, P = ${p} Pa, z₂−z₁ = ${z.toFixed(4)} m, pA1 = ${p1} Pa, pA2 = ${p2} Pa`],
-['احسب المعامل','Compute the coefficient',`D·P / [R·T·(z₂−z₁)] = ${sci(co)}`],
-['احسب اللوغاريتم','Compute the logarithm',`ln[(P−pA2)/(P−pA1)] = ln(${ratio.toFixed(5)}) = ${Math.log(ratio).toFixed(5)}`],
-['اضرب الناتجين','Multiply the two',`NA = ${sci(N)} kg mol/(s·m²)`]];
+const list=[['المعطيات','Given',`D<sub>AB</sub> = ${d.toFixed(2)}×10⁻⁴ m²/s, P = ${p} Pa, z<sub>2</sub>−z<sub>1</sub> = ${z.toFixed(4)} m, p<sub>A1</sub> = ${p1} Pa, p<sub>A2</sub> = ${p2} Pa`],
+['احسب المعامل','Compute the coefficient',`D<sub>AB</sub>·P / [R·T·(z<sub>2</sub>−z<sub>1</sub>)] = ${sci(co)}`],
+['احسب اللوغاريتم','Compute the logarithm',`ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)] = ln(${ratio.toFixed(5)}) = ${Math.log(ratio).toFixed(5)}`],
+['اضرب الناتجين','Multiply the two',`N<sub>A</sub> = ${sci(N)} kg mol/(s·m²)`]];
 $('steps').innerHTML=list.slice(0,step).map(([a,e,v],i)=>`<li><b>${i+1}. <span class="ar">${a}</span><span class="en">${e}</span></b><div class="eq">${v}</div></li>`).join('');$('next').disabled=step>=4}
 const vA='v<sub>A</sub>',o=(a,e)=>`<span class="ar">${a}</span><span class="en">${e}</span>`,sb=(x,y)=>`${x}<sub>${y}</sub>`;
 const Q=[['ما السرعة الكلية لـ A؟','What is the total velocity of A?',[`${sb('v','Ad')} − ${sb('v','m')}`,`${sb('v','Ad')} + ${sb('v','m')}`,`${sb('v','Ad')} × ${sb('v','m')}`],1],
