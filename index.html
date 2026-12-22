@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mass Transfer Simulation · محاكاة انتقال الكتلة</title>
-<meta name="claude:search" content="Bilingual Arabic and English mass transfer simulator with three interactive experiments: conveyor belt velocity analogy, diffusion of gases with convection, and evaporation through stagnant air. Sliders update animations and equations.">
+<meta name="claude:search" content="Bilingual Arabic and English mass transfer simulator: diffusion through stagnant air with live profiles and graphs, velocity and flux animations, unknown solver, equation summary and quiz.">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2340;--mut:#59607c;--line:#dce0ee;--a:#cf3f68;--b:#0b7d7f;--hi:#1e2a5e;--soft:#eef1f9}
 @media (prefers-color-scheme:dark){:root{--bg:#11142a;--card:#1a1e39;--ink:#eef0fa;--mut:#aab0ca;--line:#313761;--a:#ff7a9c;--b:#3cc6c8;--hi:#aebfff;--soft:#232849}}
@@ -59,141 +59,284 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 math mfrac>*{padding-block:3px}
 .m{white-space:nowrap}.note{margin-top:12px}.q button{margin-top:8px;padding:10px}
 .by{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff55;font-size:.95rem}.by span{display:inline!important;color:#fff;opacity:.85}.by bdi{font-weight:700}body.only-ar .by span.en,body.only-en .by span.ar{display:none!important}
+
+.tabs{gap:6px}
+.tabs button{flex:none;font-weight:700;font-size:.9rem;padding:6px 14px;border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--grad);color:#fff;border-color:transparent}
+.tabs button span{color:inherit}
+[hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center}
+.stat small{display:block;color:var(--mut);font-size:.8rem}.stat small span{display:inline;text-align:center}.stat b{display:block;font-size:1.02rem}
+.stat span.ar,.stat span.en{text-align:center;color:inherit}
+.card{margin-top:10px;line-height:1.8}.card b span{text-align:center;display:block}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.form label{font-weight:600;font-size:.88rem;direction:ltr;display:flex;flex-direction:column;justify-content:flex-end}
+.form input{font:inherit;width:100%;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);direction:ltr}
+.big{font-size:1.15rem;font-weight:800;margin-top:6px}
+.score{font-weight:800;font-size:1.1rem}.score span{display:inline;color:var(--hi)}
+.q button.ok::after{content:" ✓"}.q button.no::after{content:" ✗"}
 </style></head><body class="only-en"><main>
 <header><h1><span class="ar">محاكاة انتقال الكتلة: الانتشار مع الحمل</span><span class="en">Mass Transfer Simulation: Diffusion plus Convection</span></h1>
 <nav aria-label="Language">
 <button data-l="only-en" aria-pressed="true">English</button><button data-l="only-ar" aria-pressed="false">Arabic</button>
 <button id="pause" aria-pressed="false">⏸</button></nav>
 <div class="by"><div><span class="ar">تم العمل من قبل:</span><span class="en">Prepared by:</span> <bdi>Sahib Abbas Alherz</bdi></div><div><span class="ar">الرقم الجامعي:</span><span class="en">ID:</span> <bdi>222425362</bdi></div><div><span class="ar">المحاضر:</span><span class="en">Instructor:</span> <bdi>Dr. Mohammed Yousef Mohammed Younis</bdi></div></div></header>
-<div class="tabs" id="tabs"></div>
 
-<section><h2><span class="ar">١. السير المتحرك</span><span class="en">1. Conveyor belt</span></h2>
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="tab1" aria-selected="true"><span class="ar">١ · المحاكي</span><span class="en">1 · Simulator</span></button>
+<button role="tab" data-tab="tab2" aria-selected="false"><span class="ar">٢ · السرعة والتدفق</span><span class="en">2 · Velocity and flux</span></button>
+<button role="tab" data-tab="tab3" aria-selected="false"><span class="ar">٣ · حل المسائل</span><span class="en">3 · Solve</span></button>
+<button role="tab" data-tab="tab4" aria-selected="false"><span class="ar">٤ · المقارنة</span><span class="en">4 · Compare</span></button>
+<button role="tab" data-tab="tab5" aria-selected="false"><span class="ar">٥ · القوانين والاختبار</span><span class="en">5 · Equations and quiz</span></button>
+</div>
+
+<div class="panel" id="tab1">
+<section><h2><span class="ar">هواء راكد: تبخر الماء خلال أنبوب</span><span class="en">Stagnant air: water evaporating in a tube</span></h2>
+<p class="ar">الماء (A) يتبخر من النقطة 1 وينتشر إلى النقطة 2 خلال هواء راكد (B). غيّر أي قيمة وشاهد النتيجة.</p>
+<p class="en">Water (A) evaporates at point 1 and diffuses to point 2 through stagnant air (B). Change any value and watch.</p>
+<div class="chips"><button data-preset="ex"><span class="ar">مثال المحاضرة (مثال ٣)</span><span class="en">Lecture example (Example 3)</span></button><button data-preset="hi"><span class="ar">ضغط بخار أعلى (للتجربة)</span><span class="en">Higher vapor pressure (explore)</span></button></div>
+<canvas id="c3" height="346" style="margin-top:10px" aria-label="Evaporation tube with partial pressure profile"></canvas>
+<p class="hint ar">اضغط على الرسم لاختيار الموضع z، أو استخدم مؤشر الموضع.</p><p class="hint en">Tap the picture to choose a position z, or use the position slider.</p>
+<div class="stats" id="stats"></div>
+<div id="s4"></div></section>
+
+<section><h2><span class="ar">الانتشار + الحمل عند الموضع المختار</span><span class="en">Diffusion + convection at the chosen position</span></h2>
+<p class="ar">مع أن N<sub>B</sub> = 0، الهواء ينتشر للأسفل، وحركة المائع تحمله للأعلى بنفس المقدار فيلغي أحدهما الآخر.</p>
+<p class="en">Although N<sub>B</sub> = 0, air does diffuse downward. Bulk flow carries it upward by the same amount, so the two cancel.</p>
+<canvas id="c6" height="200" aria-label="Diffusion and convection bars"></canvas>
+<div class="eq" id="r6"></div></section>
+
+<section><h2><span class="ar">غيّر القيم</span><span class="en">Change the values</span></h2>
+<div id="s3"></div>
+<div class="eq" id="f3"></div><div class="eq" id="r3"></div>
+<p class="note ar" id="neg_ar" hidden>الإشارة السالبة تعني أن A ينتقل من النقطة 2 إلى النقطة 1.</p>
+<p class="note en" id="neg_en" hidden>A negative sign means A moves from point 2 to point 1.</p></section>
+
+<section><h2><span class="ar">كيف يتغير التدفق؟</span><span class="en">How does the flux change?</span></h2>
+<canvas id="g1" height="200" aria-label="Flux against diffusion path"></canvas>
+<canvas id="g2" height="200" style="margin-top:10px" aria-label="Flux against partial pressure at point 1"></canvas></section>
+</div>
+
+<div class="panel" id="tab2" hidden>
+<section><h2><span class="ar">السير المتحرك</span><span class="en">Conveyor belt</span></h2>
 <p class="ar">رجل يقف أو يمشي على سير متحرك. سرعته الكلية تساوي سرعة السير زائد سرعة مشيه.</p>
 <p class="en">A man stands or walks on a conveyor belt. His total velocity is the belt velocity plus his walking velocity.</p>
 <canvas id="c1" height="170" aria-label="Conveyor belt animation"></canvas>
 <div class="chips"><button data-set="vman:0"><span class="ar">رجل واقف</span><span class="en">Standing</span></button><button data-set="vman:1.5"><span class="ar">رجل يمشي</span><span class="en">Walking</span></button><button data-set="vb:0,vman:1.5"><span class="ar">السير متوقف</span><span class="en">Belt stopped</span></button></div><div id="s1"></div><div class="eq" id="r1"></div></section>
-
-<section><h2><span class="ar">٢. انتشار A خلال B مع حركة المائع</span><span class="en">2. A diffusing in B with bulk flow</span></h2>
+<section><h2><span class="ar">انتشار A خلال B مع حركة المائع</span><span class="en">A diffusing in B with bulk flow</span></h2>
 <p class="ar">جزيئات A (الوردية) تنتشر خلال B (الخضراء) بينما يتحرك المائع كله. القيم بوحدات نسبية.</p>
 <p class="en">A molecules (pink) diffuse through B (teal) while the whole fluid moves. Values are in relative units.</p>
 <canvas id="c2" height="280" aria-label="Particle animation"></canvas>
-<p class="hint ar">اضغط على أي جزيء لتتبع مساره.</p><p class="hint en">Tap any molecule to follow its path.</p><div class="chips"><button data-set="vm:0"><span class="ar">بدون حمل</span><span class="en">No bulk flow</span></button><button data-set="vm:1"><span class="ar">حمل لليمين</span><span class="en">Flow to the right</span></button><button data-set="vm:-1.5"><span class="ar">حمل لليسار</span><span class="en">Flow to the left</span></button></div><div id="s2"></div><div class="eq" id="r2"></div></section>
+<p class="hint ar">اضغط على أي جزيء لتتبع مساره.</p><p class="hint en">Tap any molecule to follow its path.</p>
+<div class="chips"><button data-set="vm:0"><span class="ar">بدون حمل</span><span class="en">No bulk flow</span></button><button data-set="vm:1"><span class="ar">حمل لليمين</span><span class="en">Flow to the right</span></button><button data-set="vm:-1.5"><span class="ar">حمل لليسار</span><span class="en">Flow to the left</span></button></div><div id="s2"></div><div class="eq" id="r2"></div></section>
+</div>
 
-<section><h2><span class="ar">٣. تبخر الماء خلال هواء راكد (مثال ٣)</span><span class="en">3. Water evaporating through stagnant air (Example 3)</span></h2>
-<p class="ar">الهواء (B) راكد، أي <bdi dir="ltr" class="m">N<sub>B</sub> = 0</bdi>. درجة الحرارة <bdi dir="ltr" class="m">T = 293 K</bdi> وثابت الغازات <bdi dir="ltr" class="m">R = 8314 J/(kg mol·K)</bdi>.</p>
-<p class="en">Air (B) is stagnant, so N<sub>B</sub> = 0. T = 293 K and R = 8314 J/(kg mol·K).</p>
-<canvas id="c3" height="260" aria-label="Evaporation tube"></canvas>
-<canvas id="c4" height="220" aria-label="Partial pressure profile" style="margin-top:8px"></canvas>
-<p class="hint ar">اسحب إصبعك على المنحنى لقراءة p<sub>A</sub> عند أي موضع.</p><p class="hint en">Drag along the curve to read p<sub>A</sub> at any position.</p><div id="s3"></div>
-<div class="eq"><math display="block"><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mi>P</mi></mrow><mrow><mi>R</mi><mi>T</mi><mo>(</mo><msub><mi>z</mi><mn>2</mn></msub><mo>−</mo><msub><mi>z</mi><mn>1</mn></msub><mo>)</mo></mrow></mfrac><mi>ln</mi><mfrac><mrow><mi>P</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>A</mi><mn>2</mn></mrow></msub></mrow><mrow><mi>P</mi><mo>−</mo><msub><mi>p</mi><mrow><mi>A</mi><mn>1</mn></mrow></msub></mrow></mfrac></math></div>
-<div class="eq" id="r3"></div>
-<p class="note ar" id="neg_ar" hidden>الإشارة السالبة تعني أن A ينتقل من النقطة 2 إلى النقطة 1.</p>
-<p class="note en" id="neg_en" hidden>A negative sign means A moves from point 2 to point 1.</p>
-<div class="row"><button id="reset"><span class="ar">قيم المثال</span> <span class="en">Example values</span></button></div></section>
-<section><h2><span class="ar">٤. حل المثال خطوة بخطوة</span><span class="en">4. Solve the example step by step</span></h2>
-<p class="ar">يستخدم القيم التي اخترتها في التجربة ٣.</p><p class="en">It uses the values you chose in experiment 3.</p>
+<div class="panel" id="tab3" hidden>
+<section><h2><span class="ar">حل المثال خطوة بخطوة</span><span class="en">Solve the example step by step</span></h2>
+<p class="ar">يستخدم القيم التي اخترتها في المحاكي.</p><p class="en">It uses the values you chose in the simulator.</p>
 <ol id="steps"></ol><div class="chips"><button id="next"><span class="ar">الخطوة التالية</span><span class="en">Next step</span></button><button id="again"><span class="ar">من البداية</span><span class="en">Start over</span></button></div></section>
-<section><h2><span class="ar">٥. قارن بين الحالتين</span><span class="en">5. Compare the two cases</span></h2>
+<section><h2><span class="ar">احسب المجهول</span><span class="en">Find the unknown</span></h2>
+<p class="ar">نفس معادلة B الراكد. اختر المجهول وأدخل بقية القيم. (T = 293 K)</p><p class="en">The same stagnant-B equation. Pick the unknown and enter the other values. (T = 293 K)</p>
+<div class="chips" id="unk"></div><div class="form" id="form"></div>
+<div class="eq" id="ans"></div>
+<div class="chips"><button id="ureset"><span class="ar">قيم المثال</span><span class="en">Example values</span></button></div></section>
+</div>
+
+<div class="panel" id="tab4" hidden>
+<section><h2><span class="ar">قارن بين الحالتين</span><span class="en">Compare the two cases</span></h2>
 <div class="chips"><button data-mode="0" aria-pressed="true"><span class="ar">انتشار متعاكس متساوي المولات</span><span class="en">Equi-molar counter diffusion</span></button><button data-mode="1" aria-pressed="false"><span class="ar">B راكد</span><span class="en">Stagnant B</span></button></div>
 <canvas id="c5" height="210" style="margin-top:10px" aria-label="Comparison animation"></canvas><div class="eq" id="r5"></div></section>
-<section><h2><span class="ar">٦. اختبر نفسك</span><span class="en">6. Test yourself</span></h2><div id="quiz"></div></section>
-</main><script>
-const $=i=>document.getElementById(i),V={};
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let paused=still;
-const css=v=>({'--ink':'#eef2ff','--a':'#ff5c8a','--b':'#2ee6d6','--line':'#2f3d7a','--mut':'#9aa8dd'})[v];
-function ball(g,x,y,r,c){const h=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);h.addColorStop(0,'#fff');h.addColorStop(.35,c);h.addColorStop(1,c==='#ff5c8a'?'#b3215a':'#0b7f86');
-g.save();g.shadowColor=c;g.shadowBlur=r*1.4;g.fillStyle=h;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+</div>
+
+<div class="panel" id="tab5" hidden>
+<section><h2><span class="ar">ملخص القوانين</span><span class="en">Equation summary</span></h2><div id="sheet"></div></section>
+<section><h2><span class="ar">اختبر نفسك</span><span class="en">Test yourself</span></h2><div class="score" id="score"></div><div id="quiz"></div>
+<div class="chips"><button id="qreset"><span class="ar">إعادة الاختبار</span><span class="en">Try again</span></button></div></section>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i),V={},R=8314,T=293;
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C={ink:'#eef2ff',a:'#ff5c8a',b:'#2ee6d6',line:'#2f3d7a',mut:'#9aa8dd'};
+const L=(a,e)=>document.body.className==='only-ar'?a:e;
+const ltr=s=>'\u2066'+s+'\u2069';
+const o=(a,e)=>`<span class="ar">${a}</span><span class="en">${e}</span>`;
 // id, arabic, english, symbol, min, max, step, value, unit, decimals
 const S={s1:[['vb','سرعة السير','Belt velocity','v<sub>belt</sub>',0,3,.1,1,'m/s',1],['vman','سرعة الرجل','Man velocity','v<sub>man</sub>',0,3,.1,1,'m/s',1]],
 s2:[['vad','سرعة الانتشار','Diffusion velocity','v<sub>Ad</sub>',0,2,.1,.8,'',1],['vm','سرعة المائع','Bulk velocity','v<sub>m</sub>',-2,2,.1,.6,'',1],['ca','تركيز A','Concentration of A','c<sub>A</sub>',.1,1,.1,.5,'',1]],
-s3:[['z','طول مسار الانتشار','Diffusion path','z<sub>2</sub>−z<sub>1</sub>',.05,.5,.0001,.1524,'m',4],['d','معامل الانتشار','Diffusivity','D<sub>AB</sub>',.05,1,.01,.25,'×10⁻⁴ m²/s',2],['p','الضغط الكلي','Total pressure','P',50000,200000,25,101325,'Pa',0],['p1','الضغط الجزئي عند 1','Partial pressure at 1','p<sub>A1</sub>',0,40000,1,2341,'Pa',0],['p2','الضغط الجزئي عند 2','Partial pressure at 2','p<sub>A2</sub>',0,40000,1,0,'Pa',0]]};
-for(const[box,list]of Object.entries(S))$(box).innerHTML=list.map(([id,ar,en,sym,a,b,st,v,u])=>`<div class="ctl"><div class="top"><label for="${id}"><span class="ar">${ar}</span> <span class="en">${en}</span> <bdi>${sym}</bdi></label><output id="o_${id}"></output></div><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${en}"></div>`).join('');
+s3:[['z','طول مسار الانتشار','Diffusion path','z<sub>2</sub>−z<sub>1</sub>',.05,.5,.0001,.1524,'m',4],['d','معامل الانتشار','Diffusivity','D<sub>AB</sub>',.05,1,.01,.25,'×10⁻⁴ m²/s',2],['p','الضغط الكلي','Total pressure','P',50000,200000,25,101325,'Pa',0],['p1','الضغط الجزئي عند 1','Partial pressure at 1','p<sub>A1</sub>',0,40000,1,2341,'Pa',0],['p2','الضغط الجزئي عند 2','Partial pressure at 2','p<sub>A2</sub>',0,40000,1,0,'Pa',0]],
+s4:[['zf','الموضع على المسار','Position along the path','(z−z<sub>1</sub>)/(z<sub>2</sub>−z<sub>1</sub>)',0,1,.01,.5,'',2]]};
+for(const[box,list]of Object.entries(S))$(box).innerHTML=list.map(([id,ar,en,sym,a,b,st,v])=>`<div class="ctl"><div class="top"><label for="${id}"><span class="ar">${ar}</span> <span class="en">${en}</span> <bdi>${sym}</bdi></label><output id="o_${id}"></output></div><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${en}"></div>`).join('');
 const all=Object.values(S).flat();
-const mi=(a,b)=>`<msub><mi>${a}</mi><mi>${b}</mi></msub>`,mn=x=>x<0?`<mo>(</mo><mn>−${Math.abs(x).toFixed(x%1?2:1)}</mn><mo>)</mo>`:`<mn>${x}</mn>`,M=x=>`<math display="block">${x}</math>`,eq='<mo>=</mo>',pl='<mo>+</mo>';
-const L=(a,e)=>({'only-ar':a,'only-en':e})[document.body.className]??a;
-function update(){for(const[id,,,,,,,,u,dp]of all){V[id]=+$(id).value;$('o_'+id).textContent=V[id].toFixed(dp)+(u?' '+u:'')}
-const{vb,vman,vad,vm,ca}=V,f=x=>(Math.abs(x)<5e-9?0:x);
-$('r1').innerHTML=M(mi('v','total')+eq+mi('v','belt')+pl+mi('v','man'))+M(mi('v','total')+eq+mn(vb.toFixed(1))+pl+mn(vman.toFixed(1))+eq+mn((vb+vman).toFixed(1))+'<mtext>&#xa0;m/s</mtext>');
-const vmS=vm<0?`<mo>(</mo><mn>−${(-vm).toFixed(1)}</mn><mo>)</mo>`:`<mn>${vm.toFixed(1)}</mn>`;
-const cm=f(ca*vm),cmS=cm<0?`<mo>(</mo><mn>−${(-cm).toFixed(2)}</mn><mo>)</mo>`:`<mn>${cm.toFixed(2)}</mn>`;
-$('r2').innerHTML=M(mi('v','A')+eq+mi('v','Ad')+pl+mi('v','m')+eq+`<mn>${vad.toFixed(1)}</mn>`+pl+vmS+eq+`<mn>${f(vad+vm).toFixed(1)}</mn>`)+M(mi('N','A')+eq+`<msubsup><mi>J</mi><mi>A</mi><mo>*</mo></msubsup>`+pl+mi('c','A')+mi('v','m'))+M(mi('N','A')+eq+`<mn>${(ca*vad).toFixed(2)}</mn>`+pl+cmS+eq+`<mn>${f(ca*(vad+vm)).toFixed(2)}</mn>`);
-const N=flux(),[m,e]=N.toExponential(3).split('e');
-$('r3').innerHTML=M(mi('N','A')+eq+(N?`<mn>${m}</mn><mo>×</mo><msup><mn>10</mn><mn>${+e}</mn></msup>`:'<mn>0</mn>')+'<mtext>&#xa0;kg mol/(s·m²)</mtext>');
-$('neg_ar').hidden=$('neg_en').hidden=!(N<0);
-$('r5').innerHTML=mode?M(mi('N','B')+eq+'<mn>0</mn>')+M(mi('N','A')+eq+'<msubsup><mi>J</mi><mi>A</mi><mo>*</mo></msubsup>'+pl+`<mfrac>${mi('c','A')}<mi>c</mi></mfrac>`+mi('N','A')):M(mi('N','A')+eq+'<mo>−</mo>'+mi('N','B'))+M('<msubsup><mi>J</mi><mi>A</mi><mo>*</mo></msubsup>'+eq+'<mo>−</mo><msubsup><mi>J</mi><mi>B</mi><mo>*</mo></msubsup>');
-steps()}
-function flux(){return V.d*1e-4*V.p/(8314*293*V.z)*Math.log((V.p-V.p2)/(V.p-V.p1))}
+// ---------- MathML ----------
+const mr=x=>`<mrow>${x}</mrow>`,I=a=>`<mi>${a}</mi>`,N_=a=>`<mn>${a}</mn>`,O=a=>`<mo>${a}</mo>`,sub=(a,b)=>`<msub><mi>${a}</mi>${mr(b.split('').map(c=>/\d/.test(c)?N_(c):I(c)).join(''))}</msub>`,frac=(a,b)=>`<mfrac>${mr(a)}${mr(b)}</mfrac>`,Js=x=>`<msubsup><mi>J</mi><mi>${x}</mi><mo>*</mo></msubsup>`,M=x=>`<math display="block">${x}</math>`,eq=O('='),pl=O('+'),mi_=O('−');
+const num=(x,d)=>x<0?O('(')+N_('−'+(-x).toFixed(d))+O(')'):N_(x.toFixed(d));
+const sciM=x=>{if(!x)return N_(0);const[m,e]=x.toExponential(3).split('e');return N_(m.replace('-','−'))+O('×')+`<msup><mn>10</mn><mn>${+e}</mn></msup>`};
+const sci=x=>x?x.toExponential(3).replace('-',x<0?'−':'-').replace(/e\+?(-?\d+)/,' × 10<sup>$1</sup>'):'0';
+const stagnantM=sub('N','A')+eq+frac(sub('D','AB')+I('P'),I('R')+I('T')+O('(')+sub('z','2')+mi_+sub('z','1')+O(')'))+I('ln')+frac(I('P')+mi_+sub('p','A2'),I('P')+mi_+sub('p','A1'));
+$('f3').innerHTML=M(stagnantM);
+const SHEET=[['التدفق = التركيز × السرعة','Flux as concentration × velocity',Js('A')+eq+sub('c','A')+sub('v','Ad')],
+['السرعة الكلية','Total velocity',sub('v','A')+eq+sub('v','Ad')+pl+sub('v','m')],
+['التدفق الكلي لـ A','Total flux of A',sub('N','A')+eq+Js('A')+pl+frac(sub('c','A'),I('c'))+O('(')+sub('N','A')+pl+sub('N','B')+O(')')],
+['متوسط السرعة المولية','Molar average velocity',sub('v','m')+eq+frac(sub('N','A')+pl+sub('N','B'),I('c'))],
+['انتشار متعاكس متساوي المولات','Equi-molar counter diffusion',Js('A')+eq+mi_+Js('B')],
+['B راكد لا ينتشر','Stagnant, non-diffusing B',stagnantM]];
+$('sheet').innerHTML=SHEET.map(([a,e,m])=>`<div class="eq card"><b>${o(a,e)}</b>${M(m)}</div>`).join('');
+// ---------- physics ----------
+const ratio=()=>(V.p-V.p2)/(V.p-V.p1);
+const flux=()=>V.d*1e-4*V.p/(R*T*V.z)*Math.log(ratio());
+const pAat=f=>V.p-(V.p-V.p1)*Math.pow(ratio(),f);
+// ---------- state ----------
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-let follow=null,trail=[],mode=0,step=0,zf=.5;
+let follow=null,trail=[],mode=0,step=0,man=.1,belt=0,t=0,last=0,tab='tab1';
 const P=[];for(let i=0;i<34;i++){const a=i<12,j=a?i:i-12;P.push({x:((j+.5)/(a?12:22)+(a?.04:0))%1,y:((j*(a?5:9))%(a?12:22)+.5)/(a?12:22),a,ph:i*1.7})}
-const E=[];for(let i=0;i<30;i++)E.push({s:rnd(),x:rnd()});
-let man=.1,belt=0,t=0,last=0;
-function ctx(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=+c.dataset.h||(c.dataset.h=c.getAttribute('height'),+c.dataset.h);
-if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);c.style.height=h+'px'}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
+const E=[];for(let i=0;i<34;i++)E.push({s:rnd(),x:rnd()});
+const Bm=[];for(let i=0;i<22;i++)Bm.push({s:(i+.5)/22,x:(i*7%22+.5)/22,ph:i*2.3});
+// ---------- drawing ----------
+function ball(g,x,y,r,c,al=1){const h=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);h.addColorStop(0,'#fff');h.addColorStop(.35,c);h.addColorStop(1,c===C.a?'#b3215a':'#0b7f86');
+g.save();g.globalAlpha=al;g.shadowColor=c;g.shadowBlur=r*1.4;g.fillStyle=h;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+function ctx(id){const c=$(id),w=c.clientWidth;if(!w)return null;const r=devicePixelRatio||1,h=+c.dataset.h||(c.dataset.h=c.getAttribute('height'),+c.dataset.h);
+if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);c.style.height=h+'px'}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]}
 function text(g,s,x,y,c,al='left',sz=13){const f=z=>`bold ${z}px system-ui,Arial`,parts=String(s).split(/_\{([^}]*)\}/).map((t,i)=>({t,low:i%2})).filter(p=>p.t);
 g.fillStyle=c;g.textAlign='left';let tw=0;for(const p of parts){g.font=f(p.low?sz*.75:sz);p.w=g.measureText(p.t).width;tw+=p.w}
-let px=al==='center'?x-tw/2:al==='right'?x-tw:x;g.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';if(parts.length===1){g.font=f(sz);g.textAlign=al;g.fillText(parts[0].t,x,y);return}
-g.direction='ltr';for(const p of parts){g.font=f(p.low?sz*.75:sz);g.fillText(p.t,px,y+(p.low?sz*.25:0));px+=p.w}}
+if(parts.length===1){g.font=f(sz);g.textAlign=al;g.direction=/[\u0600-\u06ff]/.test(s)?'rtl':'ltr';g.fillText(parts[0].t,x,y);return}
+g.direction='ltr';let px=al==='center'?x-tw/2:al==='right'?x-tw:x;for(const p of parts){g.font=f(p.low?sz*.75:sz);g.fillText(p.t,px,y+(p.low?sz*.25:0));px+=p.w}}
 function arrow(g,x,y,len,c){g.strokeStyle=g.fillStyle=c;g.lineWidth=3;if(Math.abs(len)<1){g.beginPath();g.arc(x,y,3,0,7);g.fill();return}const s=Math.sign(len),h=Math.min(9,Math.abs(len));g.beginPath();g.moveTo(x,y);g.lineTo(x+len-s*h,y);g.stroke();g.beginPath();g.moveTo(x+len,y);g.lineTo(x+len-s*h,y-5);g.lineTo(x+len-s*h,y+5);g.fill()}
-function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=ms;const k=paused?0:dt;t+=k;
-const ink=css('--ink'),A=css('--a'),B=css('--b'),ln=css('--line'),mut=css('--mut');
-let[g,w]=ctx('c1');const{vb,vman,vad,vm,ca}=V;
+function line(g,x1,y1,x2,y2,c,w=1.5,dash){g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])}
+const TOP=52,BOT=272;
+function drawTube(k){const q=ctx('c3');if(!q)return;const[g,w]=q,N=flux(),{p,p1,p2,zf}=V,mx=Math.max(p1,p2,1);
+const x0=36,tw=Math.max(78,Math.min(130,w*.26)),H=BOT-TOP,y=f=>BOT-f*H;
+text(g,L('هواء (B)','Air (B)'),x0+tw/2,16,C.b,'center');arrow(g,x0+tw+14,28,-(tw+28),C.b);
+const gr=g.createLinearGradient(0,BOT,0,BOT+32);gr.addColorStop(0,'#5ed4f5');gr.addColorStop(1,'#1d5fbf');g.fillStyle=gr;g.fillRect(x0,BOT,tw,32);
+for(const b of Bm){ball(g,x0+9+b.x*(tw-18)+Math.sin(t*2+b.ph)*2,y(.04+b.s*.92)+Math.cos(t*1.7+b.ph)*2,4,C.b,.75)}
+const sp=Math.sign(N)*Math.min(.6,.14*Math.abs(N)/1.595e-7);
+for(const e of E){e.s=(e.s+sp*k+1)%1;const al=Math.max(.12,pAat(e.s)/mx);ball(g,x0+9+e.x*(tw-18),y(.03+e.s*.94),5,C.a,al)}
+line(g,x0,TOP,x0,BOT+32,C.ink,3);line(g,x0+tw,TOP,x0+tw,BOT+32,C.ink,3);line(g,x0,BOT+32,x0+tw,BOT+32,C.ink,3);
+text(g,'2',x0-12,TOP+10,C.ink,'center');text(g,'1',x0-12,BOT+4,C.ink,'center');text(g,L('ماء (A)','Water (A)'),x0+tw/2,BOT+50,C.ink,'center');
+if(N){const s=Math.sign(N);g.save();g.translate(x0-16,(TOP+BOT)/2);g.rotate(-s*Math.PI/2);arrow(g,-26,0,52,C.a);g.restore();text(g,'N_{A}',x0-16,(TOP+BOT)/2+46,C.a,'center')}
+const X=x0+tw+34,W=w-X-18,px=f=>X+pAat(f)/mx*W;
+text(g,L('الضغط الجزئي (Pa)','p_{A} (Pa)'),X+W/2,30,C.ink,'center');
+line(g,X,TOP,X,BOT,C.mut);line(g,X,BOT,X+W,BOT,C.mut);
+g.fillStyle='#ff5c8a2e';g.beginPath();g.moveTo(X,BOT);for(let i=0;i<=80;i++)g.lineTo(px(i/80),y(i/80));g.lineTo(X,TOP);g.fill();
+g.strokeStyle=C.a;g.lineWidth=3;g.beginPath();for(let i=0;i<=80;i++){i?g.lineTo(px(i/80),y(i/80)):g.moveTo(px(0),y(0))}g.stroke();
+text(g,'0',X,BOT+18,C.mut,'center',11);if(p1||p2)text(g,String(mx),X+W,BOT+18,C.mut,'right',11);
+const yy=y(zf);line(g,x0,yy,X+W,yy,'#ffd166',1.5,[5,4]);g.fillStyle='#ffd166';g.beginPath();g.arc(px(zf),yy,6,0,7);g.fill();
+text(g,'z−z_{1} = '+(zf*V.z).toFixed(3)+' m',X+W/2,BOT+40,'#ffd166','center',12);
+text(g,'p_{A} = '+pAat(zf).toFixed(0)+' Pa',X+W/2,BOT+56,'#ffd166','center',12)}
+function drawSplit(){const q=ctx('c6');if(!q)return;const[g,w]=q,N=flux(),f=pAat(V.zf)/V.p,m=w/2,sc=(w/2-18)/(Math.abs(N)||1);
+const bar=(y,from,len,c)=>{g.fillStyle=c;g.fillRect(from,y,len,22)};
+const v=x=>x?x.toExponential(3).replace(/e\+?(-?\d+)/,' ×10^$1'):'0';
+const E7=x=>ltr((x/1e-7).toFixed(3));
+text(g,L('القيم '+ltr('×10⁻⁷ kg mol/(s·m²)'),'values ×10⁻⁷ kg mol/(s·m²)'),m,16,C.mut,'center',11);
+const Ja=N*(1-f),Ca=N*f;
+text(g,'A',14,44,C.a,'left',15);bar(52,m,Ja*sc,C.a);bar(52,m+Ja*sc,Ca*sc,'#ffb3c8');
+text(g,L('انتشار ','diffusion ')+E7(Ja),12,92,C.a,'left',12);text(g,L('حمل ','convection ')+E7(Ca),w/2,92,'#ffb3c8','center',12);text(g,L('الكلي ','total ')+E7(N),w-12,92,C.ink,'right',12);
+text(g,'B',14,122,C.b,'left',15);bar(130,m,-Ja*sc,C.b);bar(130,m,Ja*sc,'#a9f3ec');
+text(g,L('انتشار ','diffusion ')+E7(-Ja),12,170,C.b,'left',12);text(g,L('حمل ','convection ')+E7(Ja),w/2,170,'#a9f3ec','center',12);text(g,L('الكلي ','total ')+'0',w-12,170,C.ink,'right',12);
+line(g,m,46,m,78,C.ink,2);line(g,m,124,m,156,C.ink,2)}
+function graph(id,title,xl,x0,x1,fn,xv,fmt){const q=ctx(id);if(!q)return;const[g,w,h]=q,X=46,Y=34,W=w-X-16,H=h-Y-42;
+const pts=[];for(let i=0;i<=80;i++){const x=x0+(x1-x0)*i/80;pts.push([x,fn(x)/1e-7])}
+const lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1])),span=hi-lo||1;
+const px=x=>X+(x-x0)/(x1-x0)*W,py=v=>Y+H-(v-lo)/span*H;
+text(g,title,w/2,18,C.ink,'center',12);line(g,X,Y,X,Y+H,C.mut);line(g,X,py(0),X+W,py(0),C.mut);
+g.strokeStyle=C.b;g.lineWidth=3;g.beginPath();pts.forEach(([x,v],i)=>i?g.lineTo(px(x),py(v)):g.moveTo(px(x),py(v)));g.stroke();
+text(g,hi.toFixed(1),X-6,Y+5,C.mut,'right',11);text(g,lo.toFixed(1),X-6,Y+H+4,C.mut,'right',11);
+text(g,fmt(x0),X,Y+H+18,C.mut,'left',11);text(g,fmt(x1),X+W,Y+H+18,C.mut,'right',11);text(g,xl,X+W/2,Y+H+34,C.mut,'center',12);
+const cv=fn(xv)/1e-7,cx=px(Math.max(x0,Math.min(x1,xv)));line(g,cx,Y,cx,Y+H,'#ffd166',1,[4,4]);g.fillStyle='#ffd166';g.beginPath();g.arc(cx,py(cv),6,0,7);g.fill()}
+function drawGraphs(){const{d,p,z,p1,p2}=V,f=(zz,a)=>d*1e-4*p/(R*T*zz)*Math.log((p-p2)/(p-a));
+graph('g1',L('التدفق مقابل طول المسار '+ltr('(×10⁻⁷)'),'Flux vs diffusion path (×10⁻⁷)'),'z_{2}−z_{1} (m)',.05,.5,x=>f(x,p1),z,x=>x.toFixed(2));
+graph('g2',L('التدفق مقابل الضغط الجزئي عند 1 '+ltr('(×10⁻⁷)'),'Flux vs partial pressure at 1 (×10⁻⁷)'),'p_{A1} (Pa)',0,40000,x=>f(z,x),p1,x=>String(x))}
+function drawBelt(k){const q=ctx('c1');if(!q)return;const[g,w]=q,{vb,vman}=V;
 belt=(belt+vb*40*k)%40;man+=(vb+vman)*40*k/w;if(man>.95)man=.05;
 g.fillStyle='#0a0f28';g.beginPath();g.roundRect(4,128,w-8,22,11);g.fill();g.strokeStyle='#5b6bc0';g.lineWidth=1.5;g.stroke();
-for(let x=18;x<w-10;x+=34){g.beginPath();g.arc(x,139,7,0,7);g.stroke();const q=belt*Math.PI/20;g.beginPath();g.moveTo(x,139);g.lineTo(x+7*Math.cos(q),139+7*Math.sin(q));g.stroke()}
-g.strokeStyle=B;g.lineWidth=3;for(let x=belt;x<w-12;x+=40){g.beginPath();g.moveTo(x,129);g.lineTo(x+10,129);g.stroke()}
-const mx=man*w,s=vman?Math.sin(t*(3+vman*3))*12:5;g.strokeStyle=ink;g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(mx,58,10,0,7);g.moveTo(mx,68);g.lineTo(mx,100);g.lineTo(mx-s,128);g.moveTo(mx,100);g.lineTo(mx+s,128);g.moveTo(mx-13,86+s/3);g.lineTo(mx,76);g.lineTo(mx+13,86-s/3);g.stroke();
-text(g,'1',w*.05,163,mut,'center');text(g,'2',w*.95,163,mut,'center');
-const u=(w/2-30)/3.2;text(g,'v_{belt}',12,18,B);arrow(g,12,30,vb*u,B);text(g,'v_{man}',w/2+6,18,A);arrow(g,w/2+6,30,vman*u,A);
-[g,w]=ctx('c2');let n=0;const na=Math.round(ca*12);
-g.strokeStyle=mut;g.lineWidth=2;g.beginPath();g.moveTo(0,12);g.lineTo(w,12);g.moveTo(0,188);g.lineTo(w,188);g.stroke();
-for(const q of P){q.x=(q.x+(vm+(q.a?vad:0))*55*k/w+1)%1;if(q.a&&++n>na)continue;const x=q.x*w,y=28+q.y*144+Math.sin(t*2+q.ph)*7;ball(g,x,y,12,q.a?A:B);text(g,q.a?'A':'B',x,y+4,'#fff','center',12);q.px=x;q.py=y;if(q===follow){g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.arc(x,y,15,0,7);g.stroke();if(k){trail.push([x,y]);if(trail.length>90)trail.shift()}}}
-g.strokeStyle=A;g.lineWidth=2;g.beginPath();trail.forEach(([x,y],i)=>{i&&Math.abs(x-trail[i-1][0])<w/2?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
-const o=w/2,s2=(w/2-12)/4.2;g.strokeStyle=ln;g.beginPath();g.moveTo(o,196);g.lineTo(o,276);g.stroke();
-[['v_{Ad}',vad,A,212],['v_{m}',vm,B,240],['v_{A}',vad+vm,ink,268]].forEach(([l,v,c,y])=>{text(g,l,8,y+4,c);arrow(g,o,y,v*s2,c)});
-const N=flux(),{z,p,p1,p2}=V;
-[g,w]=ctx('c3');const top=38,H=60+(z-.05)/.45*130,bot=top+H,x0=w/2-45;
-g.fillStyle=B;g.globalAlpha=.3;g.fillRect(x0,bot,90,32);g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.moveTo(x0,top);g.lineTo(x0,bot+32);g.lineTo(x0+90,bot+32);g.lineTo(x0+90,top);g.stroke();
-const sp=Math.sign(N)*Math.min(.5,.12*Math.abs(N)/1.595e-7);for(const e of E){e.s=(e.s+sp*k+1)%1;ball(g,x0+12+e.x*66,bot-4-e.s*(H-8),5,A)}
-text(g,'2',x0-14,top+10,ink,'center');text(g,'1',x0-14,bot+4,ink,'center');text(g,L('هواء (B)','Air (B)'),w/2,16,B,'center');arrow(g,w/2+105,24,-210,B);
-text(g,L('ماء (A)','Water (A)'),x0+102,bot+22,ink);text(g,'p_{A2}',x0+102,top+14,ink);text(g,'p_{A1}',x0+102,bot,ink);
-if(N){const s=Math.sign(N);g.save();g.translate(x0-36,(top+bot)/2);g.rotate(-s*Math.PI/2);arrow(g,-22,0,44,A);g.restore();text(g,'N_{A}',x0-48,(top+bot)/2+4,A,'right')}
-[g,w]=ctx('c4');const X=54,Y=36,W=w-X-16,h=140,mxp=Math.max(p1,p2,1);
-text(g,L('الضغط الجزئي (Pa)','p_{A} (Pa)'),X,18,ink);g.strokeStyle=mut;g.lineWidth=1.5;g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y+h);g.lineTo(X+W,Y+h);g.stroke();
-g.strokeStyle=A;g.lineWidth=3;g.beginPath();for(let i=0;i<=80;i++){const f=i/80,pa=p-(p-p1)*Math.pow((p-p2)/(p-p1),f);const x=X+f*W,y=Y+h-pa/mxp*h;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-text(g,mxp===1&&!p1&&!p2?'0':String(mxp),X-6,Y+5,mut,'right',11);text(g,'0',X-6,Y+h+4,mut,'right',11);text(g,'z₁',X,Y+h+20,ink,'center');text(g,'z₂',X+W,Y+h+20,ink,'center');text(g,L('المسافة','Distance'),X+W/2,Y+h+36,mut,'center',12);
-{const pa=p-(p-p1)*Math.pow((p-p2)/(p-p1),zf),x=X+zf*W,y=Y+h-pa/mxp*h;g.strokeStyle=mut;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,Y);g.lineTo(x,Y+h);g.stroke();g.setLineDash([]);g.fillStyle=A;g.beginPath();g.arc(x,y,7,0,7);g.fill();text(g,'z−z_{1} = '+(zf*z).toFixed(3)+' m,  p_{A} = '+pa.toFixed(0)+' Pa',X+W,Y-2,ink,'right',12)}
-[g,w]=ctx('c5');{const mid=w/2;g.strokeStyle=mut;g.lineWidth=2;g.beginPath();g.moveTo(0,20);g.lineTo(w,20);g.moveTo(0,150);g.lineTo(w,150);g.stroke();
-if(mode){g.fillStyle=B;g.globalAlpha=.25;g.fillRect(0,20,28,130);g.globalAlpha=1}
-for(let i=0;i<7;i++){const f=(t*.13+i/7)%1,fx=mode?28+f*(w-28):f*w;ball(g,fx,50+(i%3)*14,12,A);text(g,'A',fx,54+(i%3)*14,'#fff','center',12);
-const bx=mode?40+(i+.5)*(w-60)/7+Math.sin(t*3+i*2)*6:(1-f)*w,by=108+(i%3)*14;ball(g,bx,by,12,B);text(g,'B',bx,by+4,'#fff','center',12)}
-text(g,'N_{A}',mid-70,176,A,'right');arrow(g,mid-60,172,120,A);text(g,mode?'N_{B} = 0':'N_{B}',mid-70,200,B,'right');arrow(g,mode?mid:mid+60,196,mode?0:-120,B)}
+for(let x=18;x<w-10;x+=34){g.beginPath();g.arc(x,139,7,0,7);g.stroke();const a=belt*Math.PI/20;g.beginPath();g.moveTo(x,139);g.lineTo(x+7*Math.cos(a),139+7*Math.sin(a));g.stroke()}
+g.strokeStyle=C.b;g.lineWidth=3;for(let x=belt;x<w-12;x+=40){g.beginPath();g.moveTo(x,129);g.lineTo(x+10,129);g.stroke()}
+const mx=man*w,s=vman?Math.sin(t*(3+vman*3))*12:5;g.strokeStyle=C.ink;g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(mx,58,10,0,7);g.moveTo(mx,68);g.lineTo(mx,100);g.lineTo(mx-s,128);g.moveTo(mx,100);g.lineTo(mx+s,128);g.moveTo(mx-13,86+s/3);g.lineTo(mx,76);g.lineTo(mx+13,86-s/3);g.stroke();
+text(g,'1',w*.05,163,C.mut,'center');text(g,'2',w*.95,163,C.mut,'center');
+const u=(w/2-30)/3.2;text(g,'v_{belt}',12,18,C.b);arrow(g,12,30,vb*u,C.b);text(g,'v_{man}',w/2+6,18,C.a);arrow(g,w/2+6,30,vman*u,C.a)}
+function drawParticles(k){const q=ctx('c2');if(!q)return;const[g,w]=q,{vad,vm,ca}=V;let n=0;const na=Math.round(ca*12);
+line(g,0,12,w,12,C.mut,2);line(g,0,188,w,188,C.mut,2);
+for(const p of P){p.x=(p.x+(vm+(p.a?vad:0))*55*k/w+1)%1;if(p.a&&++n>na){p.px=null;continue}const x=p.x*w,y=28+p.y*144+Math.sin(t*2+p.ph)*7;ball(g,x,y,12,p.a?C.a:C.b);text(g,p.a?'A':'B',x,y+4,'#fff','center',12);p.px=x;p.py=y;if(p===follow){g.strokeStyle=C.ink;g.lineWidth=3;g.beginPath();g.arc(x,y,15,0,7);g.stroke();if(k){trail.push([x,y]);if(trail.length>90)trail.shift()}}}
+g.strokeStyle=C.a;g.lineWidth=2;g.beginPath();trail.forEach(([x,y],i)=>{i&&Math.abs(x-trail[i-1][0])<w/2?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+const m=w/2,s2=(w/2-12)/4.2;line(g,m,196,m,276,C.line);
+[['v_{Ad}',vad,C.a,212],['v_{m}',vm,C.b,240],['v_{A}',vad+vm,C.ink,268]].forEach(([l,v,c,y])=>{text(g,l,8,y+4,c);arrow(g,m,y,v*s2,c)})}
+function drawCompare(){const q=ctx('c5');if(!q)return;const[g,w]=q,mid=w/2;line(g,0,20,w,20,C.mut,2);line(g,0,150,w,150,C.mut,2);
+if(mode){g.fillStyle=C.b;g.globalAlpha=.25;g.fillRect(0,20,28,130);g.globalAlpha=1}
+for(let i=0;i<7;i++){const f=(t*.13+i/7)%1,fx=mode?28+f*(w-28):f*w;ball(g,fx,50+(i%3)*14,12,C.a);text(g,'A',fx,54+(i%3)*14,'#fff','center',12);
+const bx=mode?40+(i+.5)*(w-60)/7+Math.sin(t*3+i*2)*6:(1-f)*w,by=108+(i%3)*14;ball(g,bx,by,12,C.b);text(g,'B',bx,by+4,'#fff','center',12)}
+text(g,'N_{A}',mid-70,176,C.a,'right');arrow(g,mid-60,172,120,C.a);text(g,mode?'N_{B} = 0':'N_{B}',mid-70,200,C.b,'right');arrow(g,mode?mid:mid+60,196,mode?0:-120,C.b)}
+function frame(ms){const k=paused?0:Math.min(.05,(ms-last)/1000||0);last=ms;t+=k;
+if(tab==='tab1'){drawTube(k);drawSplit();drawGraphs()}else if(tab==='tab2'){drawBelt(k);drawParticles(k)}else if(tab==='tab4')drawCompare();
 requestAnimationFrame(frame)}
-function steps(){const{d,p,z,p1,p2}=V,N=flux(),ratio=(p-p2)/(p-p1),co=d*1e-4*p/(8314*293*z);
-const sci=x=>x?x.toExponential(3).replace(/e\+?(-?\d+)/,' × 10<sup>$1</sup>'):'0';
+// ---------- text outputs ----------
+function update(){for(const[id,,,,,,,,u,dp]of all){V[id]=+$(id).value;$('o_'+id).textContent=V[id].toFixed(dp)+(u?' '+u:'')}
+const{vb,vman,vad,vm,ca,p,zf}=V,z0=x=>Math.abs(x)<5e-9?0:x;
+$('r1').innerHTML=M(sub('v','total').replace(/<mrow>.*<\/mrow>/,'<mtext>total</mtext>')+eq+'<msub><mi>v</mi><mtext>belt</mtext></msub>'+pl+'<msub><mi>v</mi><mtext>man</mtext></msub>')+M('<msub><mi>v</mi><mtext>total</mtext></msub>'+eq+num(vb,1)+pl+num(vman,1)+eq+num(vb+vman,1)+'<mtext>&#xa0;m/s</mtext>');
+$('r2').innerHTML=M(sub('v','A')+eq+sub('v','Ad')+pl+sub('v','m')+eq+num(vad,1)+pl+num(vm,1)+eq+num(z0(vad+vm),1))+M(sub('N','A')+eq+Js('A')+pl+sub('c','A')+sub('v','m'))+M(sub('N','A')+eq+num(ca*vad,2)+pl+num(z0(ca*vm),2)+eq+num(z0(ca*(vad+vm)),2));
+const N=flux(),pa=pAat(zf),fr=pa/p;
+$('r3').innerHTML=M(sub('N','A')+eq+sciM(N)+'<mtext>&#xa0;kg mol/(s·m²)</mtext>');
+$('neg_ar').hidden=$('neg_en').hidden=!(N<0);
+$('stats').innerHTML=[[o('التدفق N<sub>A</sub>','Flux N<sub>A</sub>'),sci(N),'kg mol/(s·m²)'],[o('p<sub>A</sub> عند z','p<sub>A</sub> at z'),pa.toFixed(0),'Pa'],[o('p<sub>B</sub> = P − p<sub>A</sub>','p<sub>B</sub> = P − p<sub>A</sub>'),(p-pa).toFixed(0),'Pa'],[o('نسبة الحمل من N<sub>A</sub>','Convective share of N<sub>A</sub>'),(fr*100).toFixed(1),'%']].map(([a,v,u])=>`<div class="stat"><small>${a}</small><b><bdi>${v}</bdi></b><small><bdi>${u}</bdi></small></div>`).join('');
+$('r6').innerHTML=M(sub('N','A')+eq+Js('A')+pl+frac(sub('p','A'),I('P'))+sub('N','A'))+M(sciM(N)+eq+sciM(N*(1-fr))+(N<0?pl+O('(')+sciM(N*fr)+O(')'):pl+sciM(N*fr)));
+$('r5').innerHTML=mode?M(sub('N','B')+eq+N_(0))+M(sub('N','A')+eq+Js('A')+pl+frac(sub('c','A'),I('c'))+sub('N','A')):M(sub('N','A')+eq+mi_+sub('N','B'))+M(Js('A')+eq+mi_+Js('B'));
+steps()}
+function steps(){const{d,p,z,p1,p2}=V,N=flux(),co=d*1e-4*p/(R*T*z);
 const list=[['المعطيات','Given',`D<sub>AB</sub> = ${d.toFixed(2)}×10⁻⁴ m²/s, P = ${p} Pa, z<sub>2</sub>−z<sub>1</sub> = ${z.toFixed(4)} m, p<sub>A1</sub> = ${p1} Pa, p<sub>A2</sub> = ${p2} Pa`],
 ['احسب المعامل','Compute the coefficient',`D<sub>AB</sub>·P / [R·T·(z<sub>2</sub>−z<sub>1</sub>)] = ${sci(co)}`],
-['احسب اللوغاريتم','Compute the logarithm',`ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)] = ln(${ratio.toFixed(5)}) = ${Math.log(ratio).toFixed(5)}`],
+['احسب اللوغاريتم','Compute the logarithm',`ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)] = ln(${ratio().toFixed(5)}) = ${Math.log(ratio()).toFixed(5)}`],
 ['اضرب الناتجين','Multiply the two',`N<sub>A</sub> = ${sci(N)} kg mol/(s·m²)`]];
-$('steps').innerHTML=list.slice(0,step).map(([a,e,v],i)=>`<li><b>${i+1}. <span class="ar">${a}</span><span class="en">${e}</span></b><div class="eq">${v}</div></li>`).join('');$('next').disabled=step>=4}
-const vA='v<sub>A</sub>',o=(a,e)=>`<span class="ar">${a}</span><span class="en">${e}</span>`,sb=(x,y)=>`${x}<sub>${y}</sub>`;
-const Q=[['ما السرعة الكلية لـ A؟','What is the total velocity of A?',[`${sb('v','Ad')} − ${sb('v','m')}`,`${sb('v','Ad')} + ${sb('v','m')}`,`${sb('v','Ad')} × ${sb('v','m')}`],1],
-['في الانتشار المتعاكس المتساوي المولات، حد الحمل يساوي:','In equi-molar counter diffusion, the convection term equals:',[o('صفر','Zero'),sb('N','A'),'c'],0],
-['عند انتشار A خلال B الراكد:','For A diffusing through stagnant B:',[`${sb('N','A')} = 0`,`${sb('N','A')} = −${sb('N','B')}`,`${sb('N','B')} = 0`],2],
+$('steps').innerHTML=list.slice(0,step).map(([a,e,v],i)=>`<li><b>${i+1}. ${o(a,e)}</b><div class="eq">${v}</div></li>`).join('');$('next').disabled=step>=4}
+// ---------- find the unknown ----------
+const F={n:['N<sub>A</sub> (×10⁻⁷ kg mol/(s·m²))',1.595],d:['D<sub>AB</sub> (×10⁻⁴ m²/s)',.25],z:['z<sub>2</sub>−z<sub>1</sub> (m)',.1524],p:['P (Pa)',101325],p1:['p<sub>A1</sub> (Pa)',2341],p2:['p<sub>A2</sub> (Pa)',0]};
+const UNK=[['n','N<sub>A</sub>'],['d','D<sub>AB</sub>'],['z','z<sub>2</sub>−z<sub>1</sub>'],['p1','p<sub>A1</sub>']];
+let unk='n';
+$('unk').innerHTML=UNK.map(([k,s])=>`<button data-u="${k}" aria-pressed="${k===unk}"><bdi>${s}</bdi></button>`).join('');
+$('form').innerHTML=Object.entries(F).map(([k,[l,v]])=>`<label id="w_${k}"><bdi>${l}</bdi><input type="number" step="any" inputmode="decimal" id="u_${k}" value="${v}"></label>`).join('');
+function solve(){for(const k in F)$('w_'+k).hidden=k===unk;
+const g={};for(const k in F){if(k===unk)continue;const s=$('u_'+k).value.trim();if(s===''||!isFinite(+s))return msg('أدخل كل القيم المعلومة.','Enter all the known values.');g[k]=+s}
+const{p,p2}=g,NA=g.n*1e-7,D=g.d*1e-4,z=g.z,p1=g.p1;
+if(!(p>0)||!(p2>=0&&p2<p)||(unk!=='p1'&&!(p1>=0&&p1<p)))return msg('يجب أن يكون P أكبر من p<sub>A1</sub> و p<sub>A2</sub>، ولا توجد ضغوط سالبة.','P must be larger than p<sub>A1</sub> and p<sub>A2</sub>, and no pressure can be negative.');
+if((unk!=='d'&&!(D>0))||(unk!=='z'&&!(z>0)))return msg('D<sub>AB</sub> و طول المسار يجب أن يكونا أكبر من صفر.','D<sub>AB</sub> and the path length must be greater than zero.');
+if(unk==='p1'){const r=p-(p-p2)*Math.exp(-NA*R*T*z/(D*p));if(!(r>=0&&r<p))return msg('لا يوجد p<sub>A1</sub> ممكن لهذه القيم.','No possible p<sub>A1</sub> gives these values.');
+return show(`p<sub>A1</sub> = P − (P−p<sub>A2</sub>)·exp[−N<sub>A</sub>RT(z<sub>2</sub>−z<sub>1</sub>)/(D<sub>AB</sub>P)]`,`p<sub>A1</sub> = ${r.toFixed(0)} Pa`)}
+const l=Math.log((p-p2)/(p-p1));
+if(unk==='n')return show(`N<sub>A</sub> = D<sub>AB</sub>P / [RT(z<sub>2</sub>−z<sub>1</sub>)] · ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)]`,`N<sub>A</sub> = ${sci(D*p/(R*T*z)*l)} kg mol/(s·m²)`);
+const r=unk==='d'?NA*R*T*z/(p*l):D*p*l/(R*T*NA);
+if(!(r>0&&isFinite(r)))return msg('لا يمكن الحل: تأكد أن N<sub>A</sub> لها نفس اتجاه (p<sub>A1</sub> − p<sub>A2</sub>) وأنها ليست صفرًا.','Cannot solve: N<sub>A</sub> must be non-zero and have the same direction as (p<sub>A1</sub> − p<sub>A2</sub>).');
+if(unk==='d')show(`D<sub>AB</sub> = N<sub>A</sub>RT(z<sub>2</sub>−z<sub>1</sub>) / {P·ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)]}`,`D<sub>AB</sub> = ${(r/1e-4).toFixed(4)} × 10<sup>−4</sup> m²/s`);
+else show(`z<sub>2</sub>−z<sub>1</sub> = D<sub>AB</sub>P·ln[(P−p<sub>A2</sub>)/(P−p<sub>A1</sub>)] / (RT·N<sub>A</sub>)`,`z<sub>2</sub>−z<sub>1</sub> = ${r.toFixed(4)} m`)}
+const show=(f,a)=>{$('ans').innerHTML=`<div>${f}</div><div class="big">${a}</div>`},msg=(a,e)=>{$('ans').innerHTML=o(a,e)};
+// ---------- quiz ----------
+const vs=(a,b)=>`${a}<sub>${b}</sub>`;
+const Q=[['ما السرعة الكلية لـ A؟','What is the total velocity of A?',[`${vs('v','Ad')} − ${vs('v','m')}`,`${vs('v','Ad')} + ${vs('v','m')}`,`${vs('v','Ad')} × ${vs('v','m')}`],1],
+['تدفق الانتشار J<sub>A</sub>* يساوي:','The diffusion flux J<sub>A</sub>* equals:',[`${vs('c','A')}·${vs('v','Ad')}`,`${vs('c','A')}·${vs('v','m')}`,`c·${vs('v','m')}`],0],
+['التدفق الكلي N<sub>A</sub> يساوي:','The total flux N<sub>A</sub> equals:',[`${vs('J','A')}* − ${vs('c','A')}${vs('v','m')}`,`${vs('c','A')}${vs('v','m')}`,`${vs('J','A')}* + ${vs('c','A')}${vs('v','m')}`],2],
+['متوسط السرعة المولية v<sub>m</sub> يساوي:','The molar average velocity v<sub>m</sub> equals:',[`(${vs('N','A')} − ${vs('N','B')}) / c`,`(${vs('N','A')} + ${vs('N','B')}) / c`,`c / (${vs('N','A')} + ${vs('N','B')})`],1],
+['في الانتشار المتعاكس المتساوي المولات، حد الحمل يساوي:','In equi-molar counter diffusion, the convection term equals:',[o('صفر','Zero'),vs('N','A'),'c'],0],
+['عند انتشار A خلال B الراكد:','For A diffusing through stagnant B:',[`${vs('N','A')} = 0`,`${vs('N','A')} = −${vs('N','B')}`,`${vs('N','B')} = 0`],2],
+['أي مما يلي مثال على B الراكد؟','Which is an example of stagnant B?',[o('امتصاص NH<sub>3</sub> من الهواء بالماء','Absorption of NH<sub>3</sub> from air by water'),o('انتشار متعاكس متساوي المولات','Equi-molar counter diffusion'),o('سير متحرك متوقف','A stopped conveyor belt')],0],
 ['في مثال ٣، لماذا p<sub>A2</sub> = 0؟','In Example 3, why is p<sub>A2</sub> = 0?',[o('لا يوجد تبخر','There is no evaporation'),o('هواء نقي عند النقطة 2','Pure air at point 2'),o('الضغط الكلي صفر','The total pressure is zero')],1]];
-$('quiz').innerHTML=Q.map(([a,e,o,c])=>`<div class="q"><b><span class="ar">${a}</span><span class="en">${e}</span></b>${o.map((x,i)=>`<button data-ok="${+(i===c)}">${x}</button>`).join('')}</div>`).join('');
-$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(o=>o.className='');b.className=+b.dataset.ok?'ok':'no'};
+let right=0,done=0;
+const score=()=>{$('score').innerHTML=o(`الدرجة: <bdi>${right} / ${Q.length}</bdi>`,`Score: ${right} / ${Q.length}`)+(done===Q.length?o(' · انتهى الاختبار',' · finished'):'')};
+function quiz(){right=done=0;$('quiz').innerHTML=Q.map(([a,e,op,c],n)=>`<div class="q"><b>${n+1}. ${o(a,e)}</b>${op.map((x,i)=>`<button data-ok="${+(i===c)}">${x}</button>`).join('')}</div>`).join('');score()}
+$('quiz').onclick=e=>{const b=e.target.closest('button');if(!b||b.parentNode.dataset.done)return;b.parentNode.dataset.done=1;done++;
+if(+b.dataset.ok){right++;b.className='ok'}else{b.className='no';b.parentNode.querySelector('[data-ok="1"]').className='ok'}score()};
+// ---------- events ----------
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(x=>x.hidden=x.id!==tab);
+b.scrollIntoView({block:'nearest',inline:'center'});const top=document.querySelector('.tabs').offsetTop;if(scrollY>top)scrollTo(0,top);update()});
 $('next').onclick=()=>{step++;steps()};$('again').onclick=()=>{step=0;steps()};
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{for(const kv of b.dataset.set.split(',')){const[k,v]=kv.split(':');$(k).value=v}trail=[];update()});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(o=>o.setAttribute('aria-pressed',o===b));update()});
-$('c2').onpointerdown=e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=30;follow=null;trail=[];for(const q of P){const d=Math.hypot(q.px-x,q.py-y);if(d<best){best=d;follow=q}}};
-const probe=e=>{const r=$('c4').getBoundingClientRect();zf=Math.max(0,Math.min(1,(e.clientX-r.left-54)/(r.width-70)))};
-$('c4').onpointerdown=probe;$('c4').onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')probe(e)};
-document.querySelectorAll('section').forEach((s,i)=>{s.id='sec'+(i+1);const h=s.querySelector('h2');const a=document.createElement('a');a.href='#sec'+(i+1);a.innerHTML=h.innerHTML.replace(/[١-٦]\. |[1-6]\. /g,'');$('tabs').append(a)});
-addEventListener('input',update);
-document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.l;document.documentElement.dir=b.dataset.l==='only-en'?'ltr':'rtl';document.documentElement.lang=b.dataset.l==='only-en'?'en':'ar';document.querySelectorAll('[data-l]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{for(const r of S.s3)$(r[0]).value=r[7];if(b.dataset.preset==='hi')$('p1').value=40000;update()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unk=b.dataset.u;document.querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-pressed',x===b));solve()});
+$('form').oninput=e=>{e.stopPropagation();solve()};
+$('ureset').onclick=()=>{for(const k in F)$('u_'+k).value=F[k][1];solve()};
+$('qreset').onclick=quiz;
+$('c2').onpointerdown=e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=30;follow=null;trail=[];for(const q of P){if(q.px==null)continue;const d=Math.hypot(q.px-x,q.py-y);if(d<best){best=d;follow=q}}};
+$('c3').onclick=e=>{const r=$('c3').getBoundingClientRect();$('zf').value=Math.max(0,Math.min(1,(BOT-(e.clientY-r.top))/(BOT-TOP))).toFixed(2);update()};
+document.addEventListener('input',e=>{if(e.target.type==='range')update()});
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const en=b.dataset.l==='only-en';document.body.className=b.dataset.l;document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar';document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));update()});
 const pb=$('pause'),showP=()=>{pb.textContent=paused?'▶':'⏸';pb.setAttribute('aria-label',paused?'Play تشغيل':'Pause إيقاف')};pb.onclick=()=>{paused=!paused;showP()};showP();
-$('reset').onclick=()=>{for(const r of S.s3)$(r[0]).value=r[7];update()};
-update();requestAnimationFrame(frame);
+quiz();solve();update();requestAnimationFrame(frame);
 </script></body></html>
